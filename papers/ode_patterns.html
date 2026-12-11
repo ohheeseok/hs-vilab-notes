@@ -1,0 +1,624 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1계 선형 ODE의 적분인자와 형태별 closed form 패턴</title>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']], processEscapes: true },
+  svg: { fontCache: 'global' },
+  options: { enableMenu: false }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+<style>
+/* hs-vilab-frontend-design — design tokens.
+   Self-contained: no @import, no external URL. Pair with fonts.css (and base.css
+   if you want the element defaults). Light theme lives on :root; the dark theme is
+   applied by the OS setting unless the page pins data-theme="light", and always
+   when it sets data-theme="dark". The two dark blocks must stay identical —
+   scripts/verify_skill.py checks that. */
+
+:root{
+  color-scheme:light;
+
+  /* ---- Brand palette: fixed values, never re-tinted per project ---- */
+  --hs-sky-blue:#048DDB;     /* Pantone 2915 C */
+  --hs-blue:#0A4DA1;         /* Pantone 2728 C */
+  --hs-dark-blue:#032E6E;    /* Pantone 281 C  */
+  --hs-grey:#626466;         /* Pantone 424 C  */
+
+  --hs-sky-blue-60:#69BCEA;
+  --hs-sky-blue-30:#B4DDF4;
+  --hs-sky-blue-10:#E6F4FC;
+  --hs-blue-hover:#084087;   /* one step between Blue and Dark Blue */
+  --hs-blue-10:#E7EDF5;
+  --hs-grey-70:#8A8C8E;
+  --hs-grey-40:#B9BABB;
+  --hs-grey-15:#E4E5E5;
+  --hs-grey-06:#F3F4F4;
+  --hs-ink:#434343;
+  --hs-teal:#134F5C;
+  --hs-warm:#E8A02E;         /* the one warm accent: markers only, never text */
+
+  /* ---- Typography ---- */
+  --font-sans:"Geomini","GmarketSans","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  --font-latin:"Geomini","Helvetica Neue",Arial,sans-serif;
+  --font-korean:"GmarketSans","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  --font-mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+
+  --weight-light:300;
+  --weight-regular:400;
+  --weight-medium:500;
+  --weight-bold:700;
+
+  /* Classic typographic scale (12·14·16·18·21·24·30·36·48·60·72) in rem */
+  --text-xs:.75rem;
+  --text-sm:.875rem;
+  --text-base:1rem;
+  --text-md:1.125rem;
+  --text-lg:1.3125rem;
+  --text-xl:1.5rem;
+  --text-2xl:1.875rem;
+  --text-3xl:2.25rem;
+  --text-4xl:3rem;
+  --text-5xl:3.75rem;
+  --text-6xl:4.5rem;
+
+  --leading-tight:1.15;
+  --leading-snug:1.3;
+  --leading-normal:1.6;      /* Hangul body needs more than the Latin default */
+  --leading-loose:1.75;
+
+  --tracking-tight:-0.015em; /* large display sizes only */
+  --tracking-normal:0;
+
+  --measure-ko:36em;         /* ~32–40 Hangul characters per line */
+  --measure-en:68ch;
+
+  /* ---- Space (4px base) ---- */
+  --space-1:.25rem;
+  --space-2:.5rem;
+  --space-3:.75rem;
+  --space-4:1rem;
+  --space-5:1.25rem;
+  --space-6:1.5rem;
+  --space-8:2rem;
+  --space-10:2.5rem;
+  --space-12:3rem;
+  --space-16:4rem;
+  --space-20:5rem;
+  --space-24:6rem;
+  --space-32:8rem;
+
+  /* ---- Shape: radius is assigned by role, not one value everywhere ---- */
+  --radius-none:0;
+  --radius-media:2px;        /* figures, tables, image frames */
+  --radius-control:4px;      /* buttons, inputs, badges */
+  --radius-panel:6px;        /* panels that hold a discrete object */
+  --radius-overlay:8px;      /* dialogs, popovers, menus */
+  --radius-pill:999px;       /* tags and status chips only */
+
+  --border-hairline:1px;
+  --border-rule:2px;
+
+  /* ---- Motion ---- */
+  --duration-fast:120ms;
+  --duration-base:180ms;
+  --duration-slow:280ms;
+  --ease-standard:cubic-bezier(.4,0,.2,1);
+  --ease-out:cubic-bezier(0,0,.2,1);
+
+  /* ---- Semantic roles: light ---- */
+  --color-bg:#FFFFFF;
+  --color-surface:#FFFFFF;
+  --color-surface-sunken:var(--hs-grey-06);
+  --color-surface-raised:#FFFFFF;
+  --color-surface-brand:var(--hs-sky-blue-10);
+
+  --color-text:var(--hs-ink);
+  --color-text-heading:var(--hs-dark-blue);
+  --color-text-muted:var(--hs-grey);
+  --color-text-disabled:var(--hs-grey-70);
+
+  --color-link:var(--hs-blue);
+  --color-link-hover:var(--hs-dark-blue);
+
+  --color-primary:var(--hs-blue);
+  --color-primary-hover:var(--hs-blue-hover);
+  --color-primary-active:var(--hs-dark-blue);
+  --color-on-primary:#FFFFFF;
+
+  --color-accent:var(--hs-sky-blue);   /* non-text: focus, selection, chart highlight, large display */
+  --color-warm:var(--hs-warm);
+
+  --color-border-subtle:var(--hs-grey-15);   /* dividers only (1.26:1) */
+  --color-border-control:var(--hs-grey-70);  /* inputs, checkboxes: ≥3:1 */
+  --color-border-control-hover:var(--hs-grey);
+
+  --color-focus:var(--hs-sky-blue);
+  --focus-ring:0 0 0 2px var(--color-bg),0 0 0 4px var(--color-focus);
+
+  --color-selection:var(--hs-sky-blue-30);
+  --color-disabled-bg:var(--hs-grey-06);
+
+  --color-info-fg:var(--hs-blue);
+  --color-info-bg:var(--hs-blue-10);
+  --color-info-border:#3B71B4;
+  --color-success-fg:#1E7A5A;
+  --color-success-bg:#E6F3EE;
+  --color-success-border:#2F8F6B;
+  --color-warning-fg:#784B00;
+  --color-warning-bg:#FFF4DF;
+  --color-warning-border:#B4761A;
+  --color-danger-fg:#B3271E;
+  --color-danger-bg:#FBEAE8;
+  --color-danger-border:#C8463C;
+
+  --shadow-none:none;
+  --shadow-popover:0 4px 16px rgba(3,46,110,.12);
+  --shadow-overlay:0 2px 6px rgba(3,46,110,.08),0 12px 32px rgba(3,46,110,.16);
+
+  /* Charts: ink-first; one series may take the accent */
+  --chart-ink:var(--hs-ink);
+  --chart-grid:var(--hs-grey-15);
+  --chart-axis:var(--hs-grey);
+  --chart-highlight:var(--hs-sky-blue);
+  --chart-cat-1:var(--hs-dark-blue);
+  --chart-cat-2:var(--hs-sky-blue);
+  --chart-cat-3:var(--hs-teal);
+  --chart-cat-4:var(--hs-grey);
+  --chart-seq-1:var(--hs-sky-blue-10);
+  --chart-seq-2:var(--hs-sky-blue-30);
+  --chart-seq-3:var(--hs-sky-blue-60);
+  --chart-seq-4:var(--hs-sky-blue);
+  --chart-seq-5:var(--hs-blue);
+  --chart-seq-6:var(--hs-dark-blue);
+
+  /* Media keeps a white mat in both themes — figures are authored on white */
+  --color-media-mat:#FFFFFF;
+}
+
+/* ---- Semantic roles: dark (system setting) ---- */
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --color-bg:#0E131B;
+    --color-surface:#161D28;
+    --color-surface-sunken:#0A0E14;
+    --color-surface-raised:#1E2736;
+    --color-surface-brand:#12263D;
+
+    --color-text:#D5DDE8;
+    --color-text-heading:#F1F5FA;
+    --color-text-muted:#A8B5C8;
+    --color-text-disabled:#6B7D96;
+
+    --color-link:#58B8F2;
+    --color-link-hover:#8FD0F7;
+
+    --color-primary:#4EB3F0;
+    --color-primary-hover:#6BC3F5;
+    --color-primary-active:#8FD0F7;
+    --color-on-primary:#0E131B;
+
+    --color-accent:#4EB3F0;
+    --color-warm:#E8A02E;
+
+    --color-border-subtle:#263142;
+    --color-border-control:#6B7D96;
+    --color-border-control-hover:#8A9AB0;
+
+    --color-focus:#66C4FF;
+
+    --color-selection:#1F4A70;
+    --color-disabled-bg:#161D28;
+
+    --color-info-fg:#8FC8F5;
+    --color-info-bg:#12263D;
+    --color-info-border:#3A7FB8;
+    --color-success-fg:#6FD3A8;
+    --color-success-bg:#10291F;
+    --color-success-border:#2F8F6B;
+    --color-warning-fg:#F2C46B;
+    --color-warning-bg:#2E2410;
+    --color-warning-border:#B4761A;
+    --color-danger-fg:#FF9A8F;
+    --color-danger-bg:#33171A;
+    --color-danger-border:#C8463C;
+
+    --shadow-popover:0 4px 16px rgba(0,0,0,.45);
+    --shadow-overlay:0 2px 6px rgba(0,0,0,.35),0 12px 32px rgba(0,0,0,.55);
+
+    --chart-ink:#D5DDE8;
+    --chart-grid:#263142;
+    --chart-axis:#A8B5C8;
+    --chart-highlight:#4EB3F0;
+    --chart-cat-1:#D3ECFB;
+    --chart-cat-2:#4EB3F0;
+    --chart-cat-3:#6FC2B0;
+    --chart-cat-4:#8A9AB0;
+    --chart-seq-1:#1E3A57;
+    --chart-seq-2:#2C5F8F;
+    --chart-seq-3:#3A86C4;
+    --chart-seq-4:#4EB3F0;
+    --chart-seq-5:#8FD0F7;
+    --chart-seq-6:#D3ECFB;
+  }
+}
+
+/* ---- Semantic roles: dark (pinned) — keep identical to the block above ---- */
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --color-bg:#0E131B;
+  --color-surface:#161D28;
+  --color-surface-sunken:#0A0E14;
+  --color-surface-raised:#1E2736;
+  --color-surface-brand:#12263D;
+
+  --color-text:#D5DDE8;
+  --color-text-heading:#F1F5FA;
+  --color-text-muted:#A8B5C8;
+  --color-text-disabled:#6B7D96;
+
+  --color-link:#58B8F2;
+  --color-link-hover:#8FD0F7;
+
+  --color-primary:#4EB3F0;
+  --color-primary-hover:#6BC3F5;
+  --color-primary-active:#8FD0F7;
+  --color-on-primary:#0E131B;
+
+  --color-accent:#4EB3F0;
+  --color-warm:#E8A02E;
+
+  --color-border-subtle:#263142;
+  --color-border-control:#6B7D96;
+  --color-border-control-hover:#8A9AB0;
+
+  --color-focus:#66C4FF;
+
+  --color-selection:#1F4A70;
+  --color-disabled-bg:#161D28;
+
+  --color-info-fg:#8FC8F5;
+  --color-info-bg:#12263D;
+  --color-info-border:#3A7FB8;
+  --color-success-fg:#6FD3A8;
+  --color-success-bg:#10291F;
+  --color-success-border:#2F8F6B;
+  --color-warning-fg:#F2C46B;
+  --color-warning-bg:#2E2410;
+  --color-warning-border:#B4761A;
+  --color-danger-fg:#FF9A8F;
+  --color-danger-bg:#33171A;
+  --color-danger-border:#C8463C;
+
+  --shadow-popover:0 4px 16px rgba(0,0,0,.45);
+  --shadow-overlay:0 2px 6px rgba(0,0,0,.35),0 12px 32px rgba(0,0,0,.55);
+
+  --chart-ink:#D5DDE8;
+  --chart-grid:#263142;
+  --chart-axis:#A8B5C8;
+  --chart-highlight:#4EB3F0;
+  --chart-cat-1:#D3ECFB;
+  --chart-cat-2:#4EB3F0;
+  --chart-cat-3:#6FC2B0;
+  --chart-cat-4:#8A9AB0;
+  --chart-seq-1:#1E3A57;
+  --chart-seq-2:#2C5F8F;
+  --chart-seq-3:#3A86C4;
+  --chart-seq-4:#4EB3F0;
+  --chart-seq-5:#8FD0F7;
+  --chart-seq-6:#D3ECFB;
+}
+
+
+:root{
+  --font-sans:"Geomini","Gmarket Sans","Gmarket Sans TTF","GmarketSans",
+              "Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  --font-latin:"Geomini","Gmarket Sans","Helvetica Neue",Arial,sans-serif;
+  --font-korean:"Gmarket Sans","Gmarket Sans TTF","GmarketSans",
+                "Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+}
+
+/* 개념 노트 조판 — hs-vilab-frontend-design 토큰 위에 얹은 문서용 규칙 */
+html{ -webkit-text-size-adjust:100%; background:var(--color-bg); }
+body{
+  margin:0; background:var(--color-bg); color:var(--color-text);
+  font-family:var(--font-sans);
+  font-size:var(--text-md);          /* 18px — 한국어 장문 본문 */
+  line-height:var(--leading-loose);  /* 1.75 */
+  font-weight:var(--weight-regular);
+  word-break:keep-all; overflow-wrap:break-word;
+  -webkit-font-smoothing:antialiased;
+}
+.page{
+  max-width:calc(var(--measure-ko) + var(--space-12));  /* 36em 본문 폭 + 여백 */
+  margin:0 auto;
+  padding:var(--space-16) var(--space-6) var(--space-24);
+}
+
+h1,h2,h3,h4{
+  color:var(--color-text-heading); font-weight:var(--weight-bold);
+  line-height:var(--leading-snug); margin:0;
+  text-wrap:balance; overflow-wrap:break-word;
+}
+h1{ font-size:var(--text-3xl); line-height:var(--leading-tight);
+    letter-spacing:var(--tracking-tight); margin-bottom:var(--space-5); }
+h2{ font-size:var(--text-xl); margin:var(--space-12) 0 var(--space-3); }
+h3{ font-size:var(--text-lg); margin:var(--space-8) 0 var(--space-3); }
+h4{ font-size:var(--text-base); margin:var(--space-6) 0 var(--space-2); }
+
+p{ margin:0 0 var(--space-4); text-wrap:pretty; }
+ul,ol{ margin:0 0 var(--space-4); padding-left:1.45em; }
+li{ margin-bottom:var(--space-1); }
+li::marker{ color:var(--color-text-muted); }
+ul ul,ol ol,ul ol,ol ul{ margin:var(--space-2) 0 var(--space-1); }
+
+strong{ font-weight:var(--weight-bold); }
+/* 강조는 색이 아니라 굵기로 표시한다. 웜 액센트는 글자에 쓰지 않는다. */
+em{ font-style:normal; font-weight:var(--weight-medium); }
+
+a{ color:var(--color-link); text-decoration:underline;
+   text-underline-offset:.18em; text-decoration-thickness:1px; }
+a:hover{ color:var(--color-link-hover); }
+:focus-visible{ outline:2px solid transparent; outline-offset:2px; box-shadow:var(--focus-ring); }
+::selection{ background:var(--color-selection); color:var(--color-text-heading); }
+
+code,kbd,samp{ font-family:var(--font-mono); font-size:.9em;
+  background:var(--color-surface-sunken); padding:.1em .35em;
+  border-radius:var(--radius-control); }
+pre{ font-family:var(--font-mono); font-size:.88em; line-height:1.6;
+  background:var(--color-surface-sunken); border:1px solid var(--color-border-subtle);
+  border-radius:var(--radius-panel); padding:var(--space-4);
+  margin:var(--space-5) 0; overflow-x:auto; }
+pre code{ background:none; padding:0; font-size:1em; border-radius:0; }
+
+blockquote{ margin:var(--space-6) 0; padding:var(--space-4) var(--space-5);
+  background:var(--color-surface-sunken); border-radius:var(--radius-panel); }
+blockquote p:last-child{ margin-bottom:0; }
+
+hr{ border:0; border-top:1px solid var(--color-border-subtle); margin:var(--space-10) 0; }
+
+/* 표: 헤더는 굵기와 밑줄로, 행은 옅은 구분선으로. 얼룩(zebra)은 쓰지 않는다. */
+.table-wrap{ overflow-x:auto; margin:var(--space-5) 0; border-radius:var(--radius-media); }
+table{ border-collapse:collapse; width:100%; font-size:var(--text-base);
+  font-variant-numeric:tabular-nums; }
+th,td{ padding:var(--space-2) var(--space-3); text-align:left; vertical-align:top; }
+th{ color:var(--color-text-heading); font-weight:var(--weight-bold); white-space:nowrap;
+  border-bottom:var(--border-rule) solid var(--color-text-heading); }
+td{ border-bottom:1px solid var(--color-border-subtle); }
+td mjx-container{ white-space:nowrap; }
+
+mjx-container[display="true"]{ margin:var(--space-5) 0 !important;
+  overflow-x:auto; overflow-y:hidden; }
+
+img,svg,video{ max-width:100%; height:auto; }
+figure{ margin:var(--space-6) 0; }
+figcaption{ color:var(--color-text-muted); font-size:var(--text-sm); margin-top:var(--space-2); }
+
+@media print{
+  @page{ size:A4; margin:16mm 16mm; }
+  /* 인쇄는 항상 라이트로 고정한다. 브라우저는 기본으로 배경을 인쇄하지 않으므로,
+     다크 테마 값이 남으면 흰 종이에 흰 글자가 찍힌다. 값은 tokens.css 라이트와 같다. */
+  html,body{ background:#fff; color-scheme:light;
+    --color-bg:#FFFFFF; --color-text:#434343; --color-text-heading:#032E6E;
+    --color-text-muted:#626466; --color-link:#0A4DA1;
+    --color-surface-sunken:#F3F4F4; --color-border-subtle:#E4E5E5; }
+  body{ font-size:10pt; line-height:1.56; }
+  .page{ max-width:none; padding:0; }
+  h1{ font-size:16pt; margin-bottom:7pt; }
+  h2{ font-size:12pt; margin:13pt 0 5pt; }
+  h3{ font-size:10.5pt; margin:12pt 0 4pt; }
+  h4{ font-size:10pt; margin:10pt 0 3pt; }
+  h2,h3,h4{ break-after:avoid; }
+  p,ul,ol,li{ orphans:2; widows:2; }
+  .table-wrap{ overflow:visible; break-inside:avoid; }
+  table,tr,thead{ break-inside:avoid; }
+  th,td{ font-size:9.5pt; padding:5pt 7pt; }
+  mjx-container[display="true"]{ break-inside:avoid; margin:8pt 0 !important; }
+  pre,blockquote,figure{ break-inside:avoid; }
+}
+
+/* 본문 폭이 좁을 때: h1이 단어 하나로 넘치지 않게, 여백을 줄인다. */
+@media (max-width:640px){
+  .page{ padding:var(--space-10) var(--space-5) var(--space-16); }
+  h1{ font-size:var(--text-2xl); }
+  h2{ font-size:var(--text-lg); margin-top:var(--space-10); }
+}
+</style>
+<link rel="stylesheet" href="../assets/site-fonts.css">
+</head>
+<body><div class="page">
+<h1>1계 선형 ODE의 적분인자와 형태별 closed form 패턴</h1>
+<h2>0. closed form이란</h2>
+<p>유한 개의 초등함수(사칙연산, 지수, 로그, 삼각함수와 그 역함수)를 합성하고 적분해 얻은 식을 말합니다. 해가 존재한다는 것과 closed form으로 적을 수 있다는 것은 다른 문제입니다. 뒤에서 이 구분이 실제로 걸리는 예를 하나 봅니다.</p>
+<h2>1. 1계 선형 ODE와 적분인자</h2>
+<h3>1.1 표준형</h3>
+<p>미지함수 $y$와 그 도함수 $y'$에 대해 1차인 방정식을 표준형으로 씁니다.</p>
+<p>$$y' + p(t)\,y = q(t)$$</p>
+<p>$p$와 $q$는 주어진 함수입니다. 비선형 항($y^2$, $yy'$, $\sin y$ 등)이 없으므로 $y$에 대해 선형입니다.</p>
+<h3>1.2 유도</h3>
+<p>목표는 좌변을 <strong>하나의 미분 결과</strong>로 접는 것입니다. 두 함수의 곱의 미분은</p>
+<p>$$\big(\mu(t)\,y(t)\big)' = \mu\,y' + \mu'\,y$$</p>
+<p>입니다. 원래 방정식에 $\mu$를 곱하면</p>
+<p>$$\mu\,y' + \mu\,p\,y = \mu\,q$$</p>
+<p>가 되고, 여기서 $\mu' = \mu\,p$이면 좌변이 정확히 $(\mu y)'$가 됩니다. 그러면 양변을 그대로 적분할 수 있습니다.</p>
+<p>$\mu' = \mu p$를 풉니다. $\mu > 0$인 구간에서</p>
+<p>$$\frac{d\mu}{\mu} = p\,dt \;\;\Longrightarrow\;\; \ln \mu = \int p(t)\,dt \;\;\Longrightarrow\;\; \boxed{\mu(t) = e^{\int p(t)\,dt}}$$</p>
+<p>이 $\mu$가 적분인자입니다. 이어서</p>
+<p>$$(\mu y)' = \mu q \;\;\Longrightarrow\;\; \mu y = \int \mu(t)\,q(t)\,dt + C$$</p>
+<p>$$\boxed{\,y(t) = \frac{1}{\mu(t)}\left(\int \mu(t)\,q(t)\,dt + C\right)\,}$$</p>
+<p>유도에서 확인할 것은 세 가지입니다.</p>
+<ol>
+<li>$\mu$는 $p$만으로 결정된다. $q$와 무관하다.</li>
+<li>적분상수는 $\mu$에 넣지 않는다. $\mu$에 상수를 곱해도 $(\mu y)' = \mu q$가 성립하므로 아무 값이나 써도 되고, 계산을 줄이려 $1$로 둔다.</li>
+<li>$\mu$가 양수인 구간에서만 나눗셈이 성립한다. $p$가 연속인 구간이 곧 해의 존재 구간이다.</li>
+</ol>
+<p><strong>왜 항상 되는가.</strong> $p$가 연속이면 $\mu$가 미분가능하고 양수이므로 위 역추적이 막힘없이 성립합니다. 다만 $\int \mu q\,dt$가 초등함수로 표현된다는 보장은 없습니다. 적분인자는 방정식을 "적분 가능한 형태"로 바꾸는 변환이지, 답을 초등함수로 만들어 주는 장치가 아닙니다.</p>
+<h3>1.3 예제 A: 상수 계수</h3>
+<p>$$y' + 2y = 4, \qquad y(0) = 0$$</p>
+<p>$p = 2$, $q = 4$이므로 $\mu = e^{2t}$입니다.</p>
+<p>$$(e^{2t}y)' = 4e^{2t} \;\;\Longrightarrow\;\; e^{2t}y = 2e^{2t} + C \;\;\Longrightarrow\;\; y = 2 + Ce^{-2t}$$</p>
+<p>초기조건에서 $0 = 2 + C$, $C = -2$입니다.</p>
+<p>$$y(t) = 2\left(1 - e^{-2t}\right)$$</p>
+<p>$t \to \infty$에서 $y \to 2$입니다. $q/p = 2$가 평형값이고, 지수항이 그 평형으로 접근하는 과도항입니다.</p>
+<h3>1.4 예제 B: 변수 계수</h3>
+<p>$$y' - \frac{2}{t}\,y = t^2, \qquad t > 0$$</p>
+<p>$p = -2/t$이므로</p>
+<p>$$\mu = e^{\int -2/t\,dt} = e^{-2\ln t} = t^{-2}$$</p>
+<p>입니다. 그러면</p>
+<p>$$(t^{-2}y)' = t^{-2}\cdot t^2 = 1 \;\;\Longrightarrow\;\; t^{-2}y = t + C \;\;\Longrightarrow\;\; y = t^3 + C\,t^2$$</p>
+<p>검산하면 $y' = 3t^2 + 2Ct$이고 $y' - \frac{2}{t}y = 3t^2 + 2Ct - 2t^2 - 2Ct = t^2$입니다.</p>
+<p>$p$가 $t = 0$에서 정의되지 않으므로 해의 구간은 $t > 0$입니다. 초기조건이 $t = -1$에 주어졌다면 답은 $t < 0$ 구간에만 있습니다. 같은 식이라도 초기점이 어느 쪽에 있느냐로 구간이 갈립니다.</p>
+<h2>2. 형태별 closed form 패턴</h2>
+<h3>2.1 판별 순서</h3>
+<p>방정식을 받으면 다음 순서로 묻습니다. 앞에서 걸리면 뒤는 보지 않습니다.</p>
+<ol>
+<li><strong>분리 가능한가</strong> — $y'$을 $t$만의 함수와 $y$만의 함수의 곱으로 쓸 수 있는가</li>
+<li><strong>$y$에 대해 선형인가</strong> — $y' + p(t)y = q(t)$ 꼴인가</li>
+<li><strong>완전미분인가</strong> — $M\,dt + N\,dy = 0$ 꼴이고 $M_y = N_t$인가</li>
+<li><strong>동차형인가</strong> — $y'$이 $y/t$만의 함수인가</li>
+<li><strong>베르누이인가</strong> — $y' + p y = q y^n$ 꼴인가</li>
+<li><strong>2계 이상 상수계수인가</strong> — 특성방정식이 풀리는가</li>
+</ol>
+<h3>2.2 변수분리형: $y' = f(t)\,g(y)$</h3>
+<p>$g(y) \neq 0$인 구간에서</p>
+<p>$$\int \frac{dy}{g(y)} = \int f(t)\,dt + C$$</p>
+<p><strong>예제.</strong> $y' = 2t\,y^2$, $y(0) = 1$.</p>
+<p>$$\int y^{-2}dy = \int 2t\,dt \;\;\Longrightarrow\;\; -\frac{1}{y} = t^2 + C \;\;\Longrightarrow\;\; y = -\frac{1}{t^2 + C}$$</p>
+<p>$y(0)=1$이면 $C = -1$입니다.</p>
+<p>$$y(t) = \frac{1}{1 - t^2}, \qquad |t| < 1$$</p>
+<p>$t \to 1$에서 해가 발산합니다. 초기조건이 멀쩡해도 해가 모든 $t$에서 존재하지는 않는다는 예입니다. 분리할 때 $g(y) = 0$인 해를 나눗셈으로 잃지 않았는지도 확인해야 합니다. 위 식에서 $y \equiv 0$도 해입니다.</p>
+<p><strong>로지스틱.</strong> $y' = r\,y\left(1 - y/K\right)$는 같은 방법으로</p>
+<p>$$y(t) = \frac{K}{1 + A\,e^{-rt}}, \qquad A = \frac{K - y_0}{y_0}$$</p>
+<p>를 줍니다. $S$자 곡선의 표준형입니다.</p>
+<h3>2.3 1계 선형: 적분인자</h3>
+<p>1절에서 유도한 그대로입니다. $y' + p y = q$에 $\mu = e^{\int p\,dt}$를 곱합니다.</p>
+<h3>2.4 완전미분형: $M(t,y)\,dt + N(t,y)\,dy = 0$</h3>
+<p>$M_y = N_t$이면 $F_t = M$, $F_y = N$인 포텐셜 $F$가 존재하고 해는 음함수 $F(t,y) = C$입니다.</p>
+<p><strong>예제.</strong> $2ty\,dt + t^2\,dy = 0$.</p>
+<p>$M = 2ty$, $N = t^2$이므로 $M_y = 2t = N_t$입니다. $F_t = 2ty$에서 $F = t^2y + \phi(y)$, $F_y = t^2 + \phi'(y) = t^2$이므로 $\phi' = 0$입니다.</p>
+<p>$$t^2 y = C \;\;\Longrightarrow\;\; y = \frac{C}{t^2}$$</p>
+<p>$M_y \neq N_t$이면 적분인자 $\mu(t)$ 또는 $\mu(y)$를 찾아 곱한 뒤 같은 절차를 씁니다. 이 적분인자는 1계 선형의 것과 같은 원리이지만 $t$만의 함수라는 보장이 없습니다.</p>
+<h3>2.5 동차형: $y' = F(y/t)$</h3>
+<p>$v = y/t$, 즉 $y = tv$로 치환하면 $y' = v + tv'$이므로</p>
+<p>$$v + t\,v' = F(v) \;\;\Longrightarrow\;\; t\,v' = F(v) - v$$</p>
+<p>가 되어 $v$에 대한 분리형이 됩니다.</p>
+<p><strong>예제.</strong> $y' = 1 + \dfrac{y}{t}$, $t > 0$.</p>
+<p>$$v + t v' = 1 + v \;\;\Longrightarrow\;\; v' = \frac{1}{t} \;\;\Longrightarrow\;\; v = \ln t + C$$</p>
+<p>$$y = t\left(\ln t + C\right)$$</p>
+<h3>2.6 베르누이: $y' + p(t)y = q(t)y^n$</h3>
+<p>$n \neq 0, 1$일 때 $u = y^{1-n}$으로 놓으면 선형으로 바뀝니다. 양변을 $y^n$으로 나누면</p>
+<p>$$y^{-n}y' + p\,y^{1-n} = q, \qquad u' = (1-n)y^{-n}y'$$</p>
+<p>이므로</p>
+<p>$$u' + (1-n)\,p\,u = (1-n)\,q$$</p>
+<p><strong>예제.</strong> $y' + y = t\,y^2$.</p>
+<p>$n = 2$, $u = y^{-1}$이므로 $u' - u = -t$입니다. $\mu = e^{-t}$를 곱하면</p>
+<p>$$\left(u e^{-t}\right)' = -t e^{-t} \;\;\Longrightarrow\;\; u e^{-t} = (t+1)e^{-t} + C \;\;\Longrightarrow\;\; u = t + 1 + Ce^{t}$$</p>
+<p>$$y = \frac{1}{t + 1 + C\,e^{t}}$$</p>
+<h3>2.7 2계 상수계수 동차: $y'' + ay' + by = 0$</h3>
+<p>$y = e^{rt}$를 대입하면 특성방정식 $r^2 + ar + b = 0$이 나옵니다. 판별식에 따라 세 경우입니다.</p>
+<ul>
+<li>서로 다른 실근 $r_1 \neq r_2$: $y = C_1e^{r_1t} + C_2e^{r_2t}$</li>
+<li>중근 $r$: $y = (C_1 + C_2t)e^{rt}$</li>
+<li>복소근 $\alpha \pm i\beta$: $y = e^{\alpha t}\left(C_1\cos\beta t + C_2\sin\beta t\right)$</li>
+</ul>
+<p><strong>예제.</strong> $y'' + 3y' + 2y = 0$, $y(0)=0$, $y'(0)=1$.</p>
+<p>$r^2 + 3r + 2 = (r+1)(r+2) = 0$이므로 $y = C_1e^{-t} + C_2e^{-2t}$입니다. 조건을 넣으면 $C_1 + C_2 = 0$, $-C_1 - 2C_2 = 1$에서 $C_1 = 1$, $C_2 = -1$입니다.</p>
+<p>$$y(t) = e^{-t} - e^{-2t}$$</p>
+<h3>2.8 2계 비동차: $y'' + ay' + by = g(t)$</h3>
+<p>일반해는 $y = y_h + y_p$입니다. $y_h$는 동차해, $y_p$는 특수해 하나입니다.</p>
+<ul>
+<li><strong>미정계수법</strong>: $g$가 다항식·지수·삼각함수일 때 $g$와 같은 꼴을 넣고 계수를 맞춥니다. $g$가 동차해와 겹치면 $t$를 곱해 겹치지 않게 합니다.</li>
+<li><strong>매개변수변환</strong>: $y_p = u_1y_1 + u_2y_2$로 두고 론스키안으로 $u_1, u_2$를 적분해 구합니다. $g$의 꼴을 가리지 않습니다.</li>
+</ul>
+<p><strong>예제.</strong> $y'' + y = t$.</p>
+<p>동차해는 $y_h = C_1\cos t + C_2\sin t$입니다. $g = t$가 동차해와 겹치지 않으므로 $y_p = At + B$를 넣으면 $y_p'' = 0$에서 $At + B = t$입니다.</p>
+<p>$$y = C_1\cos t + C_2\sin t + t$$</p>
+<h3>2.9 오일러–코시: $t^2y'' + aty' + by = 0$</h3>
+<p>$y = t^r$을 대입하면 $r(r-1) + ar + b = 0$인 지수방정식이 나옵니다. 근의 세 경우는 2.7과 같은 구조이고, 해의 기본형이 $e^{rt}$ 대신 $t^r$입니다.</p>
+<p><strong>예제.</strong> $t^2y'' - 2y = 0$.</p>
+<p>$r(r-1) - 2 = r^2 - r - 2 = (r-2)(r+1) = 0$이므로 $r = 2, -1$입니다.</p>
+<p>$$y = C_1t^2 + C_2t^{-1}$$</p>
+<h3>2.10 닫힌 해가 없는 경우</h3>
+<p>해는 존재하고 유일하지만 초등함수로 적을 수 없는 경우가 있습니다.</p>
+<ul>
+<li>$y' = e^{-t^2}$: 해는 $y = \int_0^t e^{-s^2}ds + C$이고, 이 적분은 초등함수가 아닙니다. 오차함수 $\mathrm{erf}$로 이름을 붙여 쓰는 이유입니다.</li>
+<li>$y' = y^2 + t$: 리카티 방정식입니다. 특수해 하나를 알면 베르누이로 낮출 수 있지만, 일반적으로는 초등해가 없습니다.</li>
+</ul>
+<p>이때 선택지는 셋입니다. 급수해로 계수를 구하거나, 수치적으로 적분하거나(RK4), 정성적으로 고정점과 안정성만 봅니다.</p>
+<h2>3. 요약</h2>
+<div class="table-wrap" role="region" aria-label="표" tabindex="0">
+<table>
+<thead>
+<tr>
+<th>형태</th>
+<th>판별</th>
+<th>도구</th>
+<th>해의 꼴</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>변수분리</td>
+<td>$y' = f(t)g(y)$</td>
+<td>양변 적분</td>
+<td>음함수 적분식</td>
+</tr>
+<tr>
+<td>1계 선형</td>
+<td>$y' + p(t)y = q(t)$</td>
+<td>$\mu = e^{\int p dt}$</td>
+<td>$\frac{1}{\mu}\int \mu q$</td>
+</tr>
+<tr>
+<td>완전미분</td>
+<td>$M_y = N_t$</td>
+<td>포텐셜 $F$</td>
+<td>$F(t,y) = C$</td>
+</tr>
+<tr>
+<td>동차형</td>
+<td>$y' = F(y/t)$</td>
+<td>$v = y/t$</td>
+<td>분리형으로 환원</td>
+</tr>
+<tr>
+<td>베르누이</td>
+<td>$y' + py = qy^n$</td>
+<td>$u = y^{1-n}$</td>
+<td>선형으로 환원</td>
+</tr>
+<tr>
+<td>2계 상수계수</td>
+<td>상수 $a, b$</td>
+<td>특성방정식</td>
+<td>$e^{rt}$ 세 경우</td>
+</tr>
+<tr>
+<td>2계 비동차</td>
+<td>$g(t) \neq 0$</td>
+<td>미정계수·매개변수</td>
+<td>$y_h + y_p$</td>
+</tr>
+<tr>
+<td>오일러–코시</td>
+<td>$t^2y'' + aty' + by$</td>
+<td>$y = t^r$</td>
+<td>$t^r$ 세 경우</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h2>4. 연습</h2>
+<ol>
+<li>$y' + \frac{1}{t}y = 3t$, $t>0$. 적분인자로 풀어 보십시오.</li>
+<li>$y' = \dfrac{y^2}{t^2} + \dfrac{y}{t}$ ($t>0$). 동차형인지 확인하고 치환해 보십시오.</li>
+<li>$y'' - 4y' + 4y = 0$, $y(0)=1$, $y'(0)=0$. 특성방정식이 어느 경우인지 판별한 뒤 푸십시오.</li>
+<li>$y' + 2y = e^{-2t}$. 적분인자를 곱한 뒤 우변이 상수가 되는지 확인하십시오. 그렇게 되는 이유를 $p$와 지수에서 설명해 보십시오.</li>
+</ol>
+</div></body></html>

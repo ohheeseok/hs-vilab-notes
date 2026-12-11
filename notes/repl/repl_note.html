@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>REPL — 무엇을 하는 환경이고 RLM이 왜 쓰는가</title>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']], processEscapes: true },
+  svg: { fontCache: 'global' },
+  options: { enableMenu: false }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+<style>
+/* hs-vilab-frontend-design — design tokens.
+   Self-contained: no @import, no external URL. Pair with fonts.css (and base.css
+   if you want the element defaults). Light theme lives on :root; the dark theme is
+   applied by the OS setting unless the page pins data-theme="light", and always
+   when it sets data-theme="dark". The two dark blocks must stay identical —
+   scripts/verify_skill.py checks that. */
+
+:root{
+  color-scheme:light;
+
+  /* ---- Brand palette: fixed values, never re-tinted per project ---- */
+  --hs-sky-blue:#048DDB;     /* Pantone 2915 C */
+  --hs-blue:#0A4DA1;         /* Pantone 2728 C */
+  --hs-dark-blue:#032E6E;    /* Pantone 281 C  */
+  --hs-grey:#626466;         /* Pantone 424 C  */
+
+  --hs-sky-blue-60:#69BCEA;
+  --hs-sky-blue-30:#B4DDF4;
+  --hs-sky-blue-10:#E6F4FC;
+  --hs-blue-hover:#084087;   /* one step between Blue and Dark Blue */
+  --hs-blue-10:#E7EDF5;
+  --hs-grey-70:#8A8C8E;
+  --hs-grey-40:#B9BABB;
+  --hs-grey-15:#E4E5E5;
+  --hs-grey-06:#F3F4F4;
+  --hs-ink:#434343;
+  --hs-teal:#134F5C;
+  --hs-warm:#E8A02E;         /* the one warm accent: markers only, never text */
+
+  /* ---- Typography ---- */
+  --font-sans:"Geomini","GmarketSans","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  --font-latin:"Geomini","Helvetica Neue",Arial,sans-serif;
+  --font-korean:"GmarketSans","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  --font-mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+
+  --weight-light:300;
+  --weight-regular:400;
+  --weight-medium:500;
+  --weight-bold:700;
+
+  /* Classic typographic scale (12·14·16·18·21·24·30·36·48·60·72) in rem */
+  --text-xs:.75rem;
+  --text-sm:.875rem;
+  --text-base:1rem;
+  --text-md:1.125rem;
+  --text-lg:1.3125rem;
+  --text-xl:1.5rem;
+  --text-2xl:1.875rem;
+  --text-3xl:2.25rem;
+  --text-4xl:3rem;
+  --text-5xl:3.75rem;
+  --text-6xl:4.5rem;
+
+  --leading-tight:1.15;
+  --leading-snug:1.3;
+  --leading-normal:1.6;      /* Hangul body needs more than the Latin default */
+  --leading-loose:1.75;
+
+  --tracking-tight:-0.015em; /* large display sizes only */
+  --tracking-normal:0;
+
+  --measure-ko:36em;         /* ~32–40 Hangul characters per line */
+  --measure-en:68ch;
+
+  /* ---- Space (4px base) ---- */
+  --space-1:.25rem;
+  --space-2:.5rem;
+  --space-3:.75rem;
+  --space-4:1rem;
+  --space-5:1.25rem;
+  --space-6:1.5rem;
+  --space-8:2rem;
+  --space-10:2.5rem;
+  --space-12:3rem;
+  --space-16:4rem;
+  --space-20:5rem;
+  --space-24:6rem;
+  --space-32:8rem;
+
+  /* ---- Shape: radius is assigned by role, not one value everywhere ---- */
+  --radius-none:0;
+  --radius-media:2px;        /* figures, tables, image frames */
+  --radius-control:4px;      /* buttons, inputs, badges */
+  --radius-panel:6px;        /* panels that hold a discrete object */
+  --radius-overlay:8px;      /* dialogs, popovers, menus */
+  --radius-pill:999px;       /* tags and status chips only */
+
+  --border-hairline:1px;
+  --border-rule:2px;
+
+  /* ---- Motion ---- */
+  --duration-fast:120ms;
+  --duration-base:180ms;
+  --duration-slow:280ms;
+  --ease-standard:cubic-bezier(.4,0,.2,1);
+  --ease-out:cubic-bezier(0,0,.2,1);
+
+  /* ---- Semantic roles: light ---- */
+  --color-bg:#FFFFFF;
+  --color-surface:#FFFFFF;
+  --color-surface-sunken:var(--hs-grey-06);
+  --color-surface-raised:#FFFFFF;
+  --color-surface-brand:var(--hs-sky-blue-10);
+
+  --color-text:var(--hs-ink);
+  --color-text-heading:var(--hs-dark-blue);
+  --color-text-muted:var(--hs-grey);
+  --color-text-disabled:var(--hs-grey-70);
+
+  --color-link:var(--hs-blue);
+  --color-link-hover:var(--hs-dark-blue);
+
+  --color-primary:var(--hs-blue);
+  --color-primary-hover:var(--hs-blue-hover);
+  --color-primary-active:var(--hs-dark-blue);
+  --color-on-primary:#FFFFFF;
+
+  --color-accent:var(--hs-sky-blue);   /* non-text: focus, selection, chart highlight, large display */
+  --color-warm:var(--hs-warm);
+
+  --color-border-subtle:var(--hs-grey-15);   /* dividers only (1.26:1) */
+  --color-border-control:var(--hs-grey-70);  /* inputs, checkboxes: ≥3:1 */
+  --color-border-control-hover:var(--hs-grey);
+
+  --color-focus:var(--hs-sky-blue);
+  --focus-ring:0 0 0 2px var(--color-bg),0 0 0 4px var(--color-focus);
+
+  --color-selection:var(--hs-sky-blue-30);
+  --color-disabled-bg:var(--hs-grey-06);
+
+  --color-info-fg:var(--hs-blue);
+  --color-info-bg:var(--hs-blue-10);
+  --color-info-border:#3B71B4;
+  --color-success-fg:#1E7A5A;
+  --color-success-bg:#E6F3EE;
+  --color-success-border:#2F8F6B;
+  --color-warning-fg:#784B00;
+  --color-warning-bg:#FFF4DF;
+  --color-warning-border:#B4761A;
+  --color-danger-fg:#B3271E;
+  --color-danger-bg:#FBEAE8;
+  --color-danger-border:#C8463C;
+
+  --shadow-none:none;
+  --shadow-popover:0 4px 16px rgba(3,46,110,.12);
+  --shadow-overlay:0 2px 6px rgba(3,46,110,.08),0 12px 32px rgba(3,46,110,.16);
+
+  /* Charts: ink-first; one series may take the accent */
+  --chart-ink:var(--hs-ink);
+  --chart-grid:var(--hs-grey-15);
+  --chart-axis:var(--hs-grey);
+  --chart-highlight:var(--hs-sky-blue);
+  --chart-cat-1:var(--hs-dark-blue);
+  --chart-cat-2:var(--hs-sky-blue);
+  --chart-cat-3:var(--hs-teal);
+  --chart-cat-4:var(--hs-grey);
+  --chart-seq-1:var(--hs-sky-blue-10);
+  --chart-seq-2:var(--hs-sky-blue-30);
+  --chart-seq-3:var(--hs-sky-blue-60);
+  --chart-seq-4:var(--hs-sky-blue);
+  --chart-seq-5:var(--hs-blue);
+  --chart-seq-6:var(--hs-dark-blue);
+
+  /* Media keeps a white mat in both themes — figures are authored on white */
+  --color-media-mat:#FFFFFF;
+}
+
+/* ---- Semantic roles: dark (system setting) ---- */
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --color-bg:#0E131B;
+    --color-surface:#161D28;
+    --color-surface-sunken:#0A0E14;
+    --color-surface-raised:#1E2736;
+    --color-surface-brand:#12263D;
+
+    --color-text:#D5DDE8;
+    --color-text-heading:#F1F5FA;
+    --color-text-muted:#A8B5C8;
+    --color-text-disabled:#6B7D96;
+
+    --color-link:#58B8F2;
+    --color-link-hover:#8FD0F7;
+
+    --color-primary:#4EB3F0;
+    --color-primary-hover:#6BC3F5;
+    --color-primary-active:#8FD0F7;
+    --color-on-primary:#0E131B;
+
+    --color-accent:#4EB3F0;
+    --color-warm:#E8A02E;
+
+    --color-border-subtle:#263142;
+    --color-border-control:#6B7D96;
+    --color-border-control-hover:#8A9AB0;
+
+    --color-focus:#66C4FF;
+
+    --color-selection:#1F4A70;
+    --color-disabled-bg:#161D28;
+
+    --color-info-fg:#8FC8F5;
+    --color-info-bg:#12263D;
+    --color-info-border:#3A7FB8;
+    --color-success-fg:#6FD3A8;
+    --color-success-bg:#10291F;
+    --color-success-border:#2F8F6B;
+    --color-warning-fg:#F2C46B;
+    --color-warning-bg:#2E2410;
+    --color-warning-border:#B4761A;
+    --color-danger-fg:#FF9A8F;
+    --color-danger-bg:#33171A;
+    --color-danger-border:#C8463C;
+
+    --shadow-popover:0 4px 16px rgba(0,0,0,.45);
+    --shadow-overlay:0 2px 6px rgba(0,0,0,.35),0 12px 32px rgba(0,0,0,.55);
+
+    --chart-ink:#D5DDE8;
+    --chart-grid:#263142;
+    --chart-axis:#A8B5C8;
+    --chart-highlight:#4EB3F0;
+    --chart-cat-1:#D3ECFB;
+    --chart-cat-2:#4EB3F0;
+    --chart-cat-3:#6FC2B0;
+    --chart-cat-4:#8A9AB0;
+    --chart-seq-1:#1E3A57;
+    --chart-seq-2:#2C5F8F;
+    --chart-seq-3:#3A86C4;
+    --chart-seq-4:#4EB3F0;
+    --chart-seq-5:#8FD0F7;
+    --chart-seq-6:#D3ECFB;
+  }
+}
+
+/* ---- Semantic roles: dark (pinned) — keep identical to the block above ---- */
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --color-bg:#0E131B;
+  --color-surface:#161D28;
+  --color-surface-sunken:#0A0E14;
+  --color-surface-raised:#1E2736;
+  --color-surface-brand:#12263D;
+
+  --color-text:#D5DDE8;
+  --color-text-heading:#F1F5FA;
+  --color-text-muted:#A8B5C8;
+  --color-text-disabled:#6B7D96;
+
+  --color-link:#58B8F2;
+  --color-link-hover:#8FD0F7;
+
+  --color-primary:#4EB3F0;
+  --color-primary-hover:#6BC3F5;
+  --color-primary-active:#8FD0F7;
+  --color-on-primary:#0E131B;
+
+  --color-accent:#4EB3F0;
+  --color-warm:#E8A02E;
+
+  --color-border-subtle:#263142;
+  --color-border-control:#6B7D96;
+  --color-border-control-hover:#8A9AB0;
+
+  --color-focus:#66C4FF;
+
+  --color-selection:#1F4A70;
+  --color-disabled-bg:#161D28;
+
+  --color-info-fg:#8FC8F5;
+  --color-info-bg:#12263D;
+  --color-info-border:#3A7FB8;
+  --color-success-fg:#6FD3A8;
+  --color-success-bg:#10291F;
+  --color-success-border:#2F8F6B;
+  --color-warning-fg:#F2C46B;
+  --color-warning-bg:#2E2410;
+  --color-warning-border:#B4761A;
+  --color-danger-fg:#FF9A8F;
+  --color-danger-bg:#33171A;
+  --color-danger-border:#C8463C;
+
+  --shadow-popover:0 4px 16px rgba(0,0,0,.45);
+  --shadow-overlay:0 2px 6px rgba(0,0,0,.35),0 12px 32px rgba(0,0,0,.55);
+
+  --chart-ink:#D5DDE8;
+  --chart-grid:#263142;
+  --chart-axis:#A8B5C8;
+  --chart-highlight:#4EB3F0;
+  --chart-cat-1:#D3ECFB;
+  --chart-cat-2:#4EB3F0;
+  --chart-cat-3:#6FC2B0;
+  --chart-cat-4:#8A9AB0;
+  --chart-seq-1:#1E3A57;
+  --chart-seq-2:#2C5F8F;
+  --chart-seq-3:#3A86C4;
+  --chart-seq-4:#4EB3F0;
+  --chart-seq-5:#8FD0F7;
+  --chart-seq-6:#D3ECFB;
+}
+
+
+:root{
+  --font-sans:"Geomini","Gmarket Sans","Gmarket Sans TTF","GmarketSans",
+              "Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  --font-latin:"Geomini","Gmarket Sans","Helvetica Neue",Arial,sans-serif;
+  --font-korean:"Gmarket Sans","Gmarket Sans TTF","GmarketSans",
+                "Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+}
+
+/* 개념 노트 조판 — hs-vilab-frontend-design 토큰 위에 얹은 문서용 규칙 */
+html{ -webkit-text-size-adjust:100%; background:var(--color-bg); }
+body{
+  margin:0; background:var(--color-bg); color:var(--color-text);
+  font-family:var(--font-sans);
+  font-size:var(--text-md);          /* 18px — 한국어 장문 본문 */
+  line-height:var(--leading-loose);  /* 1.75 */
+  font-weight:var(--weight-regular);
+  word-break:keep-all; overflow-wrap:break-word;
+  -webkit-font-smoothing:antialiased;
+}
+.page{
+  max-width:calc(var(--measure-ko) + var(--space-12));  /* 36em 본문 폭 + 여백 */
+  margin:0 auto;
+  padding:var(--space-16) var(--space-6) var(--space-24);
+}
+
+h1,h2,h3,h4{
+  color:var(--color-text-heading); font-weight:var(--weight-bold);
+  line-height:var(--leading-snug); margin:0;
+  text-wrap:balance; overflow-wrap:break-word;
+}
+h1{ font-size:var(--text-3xl); line-height:var(--leading-tight);
+    letter-spacing:var(--tracking-tight); margin-bottom:var(--space-5); }
+h2{ font-size:var(--text-xl); margin:var(--space-12) 0 var(--space-3); }
+h3{ font-size:var(--text-lg); margin:var(--space-8) 0 var(--space-3); }
+h4{ font-size:var(--text-base); margin:var(--space-6) 0 var(--space-2); }
+
+p{ margin:0 0 var(--space-4); text-wrap:pretty; }
+ul,ol{ margin:0 0 var(--space-4); padding-left:1.45em; }
+li{ margin-bottom:var(--space-1); }
+li::marker{ color:var(--color-text-muted); }
+ul ul,ol ol,ul ol,ol ul{ margin:var(--space-2) 0 var(--space-1); }
+
+strong{ font-weight:var(--weight-bold); }
+/* 강조는 색이 아니라 굵기로 표시한다. 웜 액센트는 글자에 쓰지 않는다. */
+em{ font-style:normal; font-weight:var(--weight-medium); }
+
+a{ color:var(--color-link); text-decoration:underline;
+   text-underline-offset:.18em; text-decoration-thickness:1px; }
+a:hover{ color:var(--color-link-hover); }
+:focus-visible{ outline:2px solid transparent; outline-offset:2px; box-shadow:var(--focus-ring); }
+::selection{ background:var(--color-selection); color:var(--color-text-heading); }
+
+code,kbd,samp{ font-family:var(--font-mono); font-size:.9em;
+  background:var(--color-surface-sunken); padding:.1em .35em;
+  border-radius:var(--radius-control); }
+pre{ font-family:var(--font-mono); font-size:.88em; line-height:1.6;
+  background:var(--color-surface-sunken); border:1px solid var(--color-border-subtle);
+  border-radius:var(--radius-panel); padding:var(--space-4);
+  margin:var(--space-5) 0; overflow-x:auto; }
+pre code{ background:none; padding:0; font-size:1em; border-radius:0; }
+
+blockquote{ margin:var(--space-6) 0; padding:var(--space-4) var(--space-5);
+  background:var(--color-surface-sunken); border-radius:var(--radius-panel); }
+blockquote p:last-child{ margin-bottom:0; }
+
+hr{ border:0; border-top:1px solid var(--color-border-subtle); margin:var(--space-10) 0; }
+
+/* 표: 헤더는 굵기와 밑줄로, 행은 옅은 구분선으로. 얼룩(zebra)은 쓰지 않는다. */
+.table-wrap{ overflow-x:auto; margin:var(--space-5) 0; border-radius:var(--radius-media); }
+table{ border-collapse:collapse; width:100%; font-size:var(--text-base);
+  font-variant-numeric:tabular-nums; }
+th,td{ padding:var(--space-2) var(--space-3); text-align:left; vertical-align:top; }
+th{ color:var(--color-text-heading); font-weight:var(--weight-bold); white-space:nowrap;
+  border-bottom:var(--border-rule) solid var(--color-text-heading); }
+td{ border-bottom:1px solid var(--color-border-subtle); }
+td mjx-container{ white-space:nowrap; }
+
+mjx-container[display="true"]{ margin:var(--space-5) 0 !important;
+  overflow-x:auto; overflow-y:hidden; }
+
+img,svg,video{ max-width:100%; height:auto; }
+figure{ margin:var(--space-6) 0; }
+figcaption{ color:var(--color-text-muted); font-size:var(--text-sm); margin-top:var(--space-2); }
+
+@media print{
+  @page{ size:A4; margin:16mm 16mm; }
+  /* 인쇄는 항상 라이트로 고정한다. 브라우저는 기본으로 배경을 인쇄하지 않으므로,
+     다크 테마 값이 남으면 흰 종이에 흰 글자가 찍힌다. 값은 tokens.css 라이트와 같다. */
+  html,body{ background:#fff; color-scheme:light;
+    --color-bg:#FFFFFF; --color-text:#434343; --color-text-heading:#032E6E;
+    --color-text-muted:#626466; --color-link:#0A4DA1;
+    --color-surface-sunken:#F3F4F4; --color-border-subtle:#E4E5E5; }
+  body{ font-size:10pt; line-height:1.56; }
+  .page{ max-width:none; padding:0; }
+  h1{ font-size:16pt; margin-bottom:7pt; }
+  h2{ font-size:12pt; margin:13pt 0 5pt; }
+  h3{ font-size:10.5pt; margin:12pt 0 4pt; }
+  h4{ font-size:10pt; margin:10pt 0 3pt; }
+  h2,h3,h4{ break-after:avoid; }
+  p,ul,ol,li{ orphans:2; widows:2; }
+  .table-wrap{ overflow:visible; break-inside:avoid; }
+  table,tr,thead{ break-inside:avoid; }
+  th,td{ font-size:9.5pt; padding:5pt 7pt; }
+  mjx-container[display="true"]{ break-inside:avoid; margin:8pt 0 !important; }
+  pre,blockquote,figure{ break-inside:avoid; }
+}
+
+/* 본문 폭이 좁을 때: h1이 단어 하나로 넘치지 않게, 여백을 줄인다. */
+@media (max-width:640px){
+  .page{ padding:var(--space-10) var(--space-5) var(--space-16); }
+  h1{ font-size:var(--text-2xl); }
+  h2{ font-size:var(--text-lg); margin-top:var(--space-10); }
+}
+</style>
+<link rel="stylesheet" href="../../assets/site-fonts.css">
+</head>
+<body><div class="page">
+<h1>REPL</h1>
+<h2>1. 정의</h2>
+<p>REPL은 입력을 한 줄 받아(read) 그 자리에서 평가하고(eval) 결과를 화면에 찍은 뒤(print) 다시 입력을 기다리는(loop) 대화형 실행 환경입니다. 소스 파일 하나를 통째로 컴파일해 끝까지 돌리는 배치 실행과 달리, 프로그램을 조각 단위로 실행합니다. 이름은 Lisp의 <code>read</code>·<code>eval</code>·<code>print</code> 원시 함수에서 왔습니다. 이 주기는 1964년 PDP-1의 Lisp 구현에서 이미 쓰였습니다.</p>
+<h2>2. 비유와 대응</h2>
+<p>편지를 한 통 써서 부치고 답장을 기다리는 방식이 배치 실행입니다. 전화로 한 문장씩 주고받는 방식이 REPL입니다.</p>
+<ul>
+<li>내가 건네는 한 문장 → <code>read</code>: 입력을 파싱해 메모리 구조로 만드는 단계입니다.</li>
+<li>상대가 그 문장을 이해하고 반응하는 것 → <code>eval</code>: 식을 실제로 계산하는 단계입니다.</li>
+<li>반응이 화면에 나오는 것 → <code>print</code>: 결과를 보여 주는 단계입니다.</li>
+<li>다시 내 차례로 돌아오는 것 → <code>loop</code>: 프롬프트가 다시 나오는 단계입니다.</li>
+</ul>
+<p>비유가 깨지는 지점은 기억입니다. 전화 상대는 대화 맥락을 계속 기억합니다. REPL의 상태는 세션 안에서만 남습니다. 저장하지 않은 변수는 프로세스가 끝나면 사라집니다.</p>
+<h2>3. 배치 실행과의 차이</h2>
+<ul>
+<li><strong>실행 단위</strong>: 배치 — 소스 파일 전체 / REPL — 한 줄 또는 한 셀.</li>
+<li><strong>상태</strong>: 배치 — 프로세스가 끝나면 소멸 / REPL — 세션 동안 변수와 객체가 유지.</li>
+<li><strong>출력</strong>: 배치 — 직접 <code>print</code>한 것만 / REPL — 마지막 식의 값도 자동으로 출력.</li>
+<li><strong>오류 시점</strong>: 배치 — 실행 전 파싱 단계에서 몰아서 / REPL — 그 줄에서 즉시.</li>
+<li><strong>사람의 개입</strong>: 배치 — 실행 전에만 / REPL — 매 단계.</li>
+<li><strong>대표 예</strong>: 배치 — <code>python3 script.py</code> / REPL — <code>python3</code>의 <code>&gt;&gt;&gt;</code>, Jupyter 셀.</li>
+</ul>
+<h2>4. 실측 예</h2>
+<p>터미널에서 파이썬 대화형 셸에 두 줄을 넣었습니다.</p>
+<pre><code>&gt;&gt;&gt; a = 5
+&gt;&gt;&gt; a * 2
+10
+</code></pre>
+<p><code>a</code>가 다음 줄에서 살아 있습니다. 같은 두 문장을 프로세스를 나눠 실행하면 상태가 남지 않습니다.</p>
+<pre><code>$ python3 -c &quot;a = 5; print(a*2)&quot;
+10
+$ python3 -c &quot;print(a)&quot;
+NameError: name 'a' is not defined
+</code></pre>
+<h2>5. RLM이 REPL을 쓰는 이유</h2>
+<p>RLM에서 컨텍스트는 REPL 노트북의 변수(예: <code>context</code>)로 들어갑니다. 모델은 그 변수의 일부를 읽습니다. 정규식으로 줄을 추립니다. 청크로 나눠 재귀 LM 호출을 보냅니다. 서브 호출은 REPL 안의 함수처럼 호출됩니다. 이 구조가 성립하는 이유는 두 가지입니다.</p>
+<ol>
+<li>컨텍스트 전문이 모델의 입력으로 들어가지 않으므로 root LM의 입력이 천천히 찹니다.</li>
+<li>한 번 정의한 변수와 중간 결과가 다음 셀에서도 남으므로 여러 단계에 걸친 분해가 상태를 이어 갈 수 있습니다.</li>
+</ol>
+<h2>6. 함정</h2>
+<ul>
+<li><strong>실행 권한이 있는 환경입니다.</strong> 모델이 쓴 코드가 그대로 돌기 때문에 격리(컨테이너, 타임아웃, 네트워크 차단)가 전제여야 합니다.</li>
+<li><strong>출력은 잘라서 돌려줍니다.</strong> 셀 출력을 전부 모델에 넣으면 컨텍스트가 다시 터집니다. RLM도 잘린 출력만 모델에 돌려줍니다.</li>
+<li><strong>세션 상태는 휘발성입니다.</strong> 노트북 셀 순서를 바꾸면 결과가 바뀝니다. 커널을 재시작하면 변수가 사라집니다. 재현이 필요한 계산은 파일로 남겨야 합니다.</li>
+</ul>
+<h2>7. 한 줄 요약</h2>
+<p>상태를 유지한 채 한 줄씩 실행하며 결과를 확인해야 할 때는 REPL, 같은 절차를 반복 실행하거나 배포할 때는 파일 실행입니다.</p>
+</div></body></html>

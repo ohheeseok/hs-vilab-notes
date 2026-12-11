@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MIT 6.S184 · §2.2 Diffusion Models</title>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['$','$']], displayMath: [['$$','$$']], processEscapes: true },
+  svg: { fontCache: 'global' },
+  options: { enableMenu: false }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+<style>
+/* hs-vilab-frontend-design — design tokens.
+   Self-contained: no @import, no external URL. Pair with fonts.css (and base.css
+   if you want the element defaults). Light theme lives on :root; the dark theme is
+   applied by the OS setting unless the page pins data-theme="light", and always
+   when it sets data-theme="dark". The two dark blocks must stay identical —
+   scripts/verify_skill.py checks that. */
+
+:root{
+  color-scheme:light;
+
+  /* ---- Brand palette: fixed values, never re-tinted per project ---- */
+  --hs-sky-blue:#048DDB;     /* Pantone 2915 C */
+  --hs-blue:#0A4DA1;         /* Pantone 2728 C */
+  --hs-dark-blue:#032E6E;    /* Pantone 281 C  */
+  --hs-grey:#626466;         /* Pantone 424 C  */
+
+  --hs-sky-blue-60:#69BCEA;
+  --hs-sky-blue-30:#B4DDF4;
+  --hs-sky-blue-10:#E6F4FC;
+  --hs-blue-hover:#084087;   /* one step between Blue and Dark Blue */
+  --hs-blue-10:#E7EDF5;
+  --hs-grey-70:#8A8C8E;
+  --hs-grey-40:#B9BABB;
+  --hs-grey-15:#E4E5E5;
+  --hs-grey-06:#F3F4F4;
+  --hs-ink:#434343;
+  --hs-teal:#134F5C;
+  --hs-warm:#E8A02E;         /* the one warm accent: markers only, never text */
+
+  /* ---- Typography ---- */
+  --font-sans:"Geomini","GmarketSans","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  --font-latin:"Geomini","Helvetica Neue",Arial,sans-serif;
+  --font-korean:"GmarketSans","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  --font-mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+
+  --weight-light:300;
+  --weight-regular:400;
+  --weight-medium:500;
+  --weight-bold:700;
+
+  /* Classic typographic scale (12·14·16·18·21·24·30·36·48·60·72) in rem */
+  --text-xs:.75rem;
+  --text-sm:.875rem;
+  --text-base:1rem;
+  --text-md:1.125rem;
+  --text-lg:1.3125rem;
+  --text-xl:1.5rem;
+  --text-2xl:1.875rem;
+  --text-3xl:2.25rem;
+  --text-4xl:3rem;
+  --text-5xl:3.75rem;
+  --text-6xl:4.5rem;
+
+  --leading-tight:1.15;
+  --leading-snug:1.3;
+  --leading-normal:1.6;      /* Hangul body needs more than the Latin default */
+  --leading-loose:1.75;
+
+  --tracking-tight:-0.015em; /* large display sizes only */
+  --tracking-normal:0;
+
+  --measure-ko:36em;         /* ~32–40 Hangul characters per line */
+  --measure-en:68ch;
+
+  /* ---- Space (4px base) ---- */
+  --space-1:.25rem;
+  --space-2:.5rem;
+  --space-3:.75rem;
+  --space-4:1rem;
+  --space-5:1.25rem;
+  --space-6:1.5rem;
+  --space-8:2rem;
+  --space-10:2.5rem;
+  --space-12:3rem;
+  --space-16:4rem;
+  --space-20:5rem;
+  --space-24:6rem;
+  --space-32:8rem;
+
+  /* ---- Shape: radius is assigned by role, not one value everywhere ---- */
+  --radius-none:0;
+  --radius-media:2px;        /* figures, tables, image frames */
+  --radius-control:4px;      /* buttons, inputs, badges */
+  --radius-panel:6px;        /* panels that hold a discrete object */
+  --radius-overlay:8px;      /* dialogs, popovers, menus */
+  --radius-pill:999px;       /* tags and status chips only */
+
+  --border-hairline:1px;
+  --border-rule:2px;
+
+  /* ---- Motion ---- */
+  --duration-fast:120ms;
+  --duration-base:180ms;
+  --duration-slow:280ms;
+  --ease-standard:cubic-bezier(.4,0,.2,1);
+  --ease-out:cubic-bezier(0,0,.2,1);
+
+  /* ---- Semantic roles: light ---- */
+  --color-bg:#FFFFFF;
+  --color-surface:#FFFFFF;
+  --color-surface-sunken:var(--hs-grey-06);
+  --color-surface-raised:#FFFFFF;
+  --color-surface-brand:var(--hs-sky-blue-10);
+
+  --color-text:var(--hs-ink);
+  --color-text-heading:var(--hs-dark-blue);
+  --color-text-muted:var(--hs-grey);
+  --color-text-disabled:var(--hs-grey-70);
+
+  --color-link:var(--hs-blue);
+  --color-link-hover:var(--hs-dark-blue);
+
+  --color-primary:var(--hs-blue);
+  --color-primary-hover:var(--hs-blue-hover);
+  --color-primary-active:var(--hs-dark-blue);
+  --color-on-primary:#FFFFFF;
+
+  --color-accent:var(--hs-sky-blue);   /* non-text: focus, selection, chart highlight, large display */
+  --color-warm:var(--hs-warm);
+
+  --color-border-subtle:var(--hs-grey-15);   /* dividers only (1.26:1) */
+  --color-border-control:var(--hs-grey-70);  /* inputs, checkboxes: ≥3:1 */
+  --color-border-control-hover:var(--hs-grey);
+
+  --color-focus:var(--hs-sky-blue);
+  --focus-ring:0 0 0 2px var(--color-bg),0 0 0 4px var(--color-focus);
+
+  --color-selection:var(--hs-sky-blue-30);
+  --color-disabled-bg:var(--hs-grey-06);
+
+  --color-info-fg:var(--hs-blue);
+  --color-info-bg:var(--hs-blue-10);
+  --color-info-border:#3B71B4;
+  --color-success-fg:#1E7A5A;
+  --color-success-bg:#E6F3EE;
+  --color-success-border:#2F8F6B;
+  --color-warning-fg:#784B00;
+  --color-warning-bg:#FFF4DF;
+  --color-warning-border:#B4761A;
+  --color-danger-fg:#B3271E;
+  --color-danger-bg:#FBEAE8;
+  --color-danger-border:#C8463C;
+
+  --shadow-none:none;
+  --shadow-popover:0 4px 16px rgba(3,46,110,.12);
+  --shadow-overlay:0 2px 6px rgba(3,46,110,.08),0 12px 32px rgba(3,46,110,.16);
+
+  /* Charts: ink-first; one series may take the accent */
+  --chart-ink:var(--hs-ink);
+  --chart-grid:var(--hs-grey-15);
+  --chart-axis:var(--hs-grey);
+  --chart-highlight:var(--hs-sky-blue);
+  --chart-cat-1:var(--hs-dark-blue);
+  --chart-cat-2:var(--hs-sky-blue);
+  --chart-cat-3:var(--hs-teal);
+  --chart-cat-4:var(--hs-grey);
+  --chart-seq-1:var(--hs-sky-blue-10);
+  --chart-seq-2:var(--hs-sky-blue-30);
+  --chart-seq-3:var(--hs-sky-blue-60);
+  --chart-seq-4:var(--hs-sky-blue);
+  --chart-seq-5:var(--hs-blue);
+  --chart-seq-6:var(--hs-dark-blue);
+
+  /* Media keeps a white mat in both themes — figures are authored on white */
+  --color-media-mat:#FFFFFF;
+}
+
+/* ---- Semantic roles: dark (system setting) ---- */
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --color-bg:#0E131B;
+    --color-surface:#161D28;
+    --color-surface-sunken:#0A0E14;
+    --color-surface-raised:#1E2736;
+    --color-surface-brand:#12263D;
+
+    --color-text:#D5DDE8;
+    --color-text-heading:#F1F5FA;
+    --color-text-muted:#A8B5C8;
+    --color-text-disabled:#6B7D96;
+
+    --color-link:#58B8F2;
+    --color-link-hover:#8FD0F7;
+
+    --color-primary:#4EB3F0;
+    --color-primary-hover:#6BC3F5;
+    --color-primary-active:#8FD0F7;
+    --color-on-primary:#0E131B;
+
+    --color-accent:#4EB3F0;
+    --color-warm:#E8A02E;
+
+    --color-border-subtle:#263142;
+    --color-border-control:#6B7D96;
+    --color-border-control-hover:#8A9AB0;
+
+    --color-focus:#66C4FF;
+
+    --color-selection:#1F4A70;
+    --color-disabled-bg:#161D28;
+
+    --color-info-fg:#8FC8F5;
+    --color-info-bg:#12263D;
+    --color-info-border:#3A7FB8;
+    --color-success-fg:#6FD3A8;
+    --color-success-bg:#10291F;
+    --color-success-border:#2F8F6B;
+    --color-warning-fg:#F2C46B;
+    --color-warning-bg:#2E2410;
+    --color-warning-border:#B4761A;
+    --color-danger-fg:#FF9A8F;
+    --color-danger-bg:#33171A;
+    --color-danger-border:#C8463C;
+
+    --shadow-popover:0 4px 16px rgba(0,0,0,.45);
+    --shadow-overlay:0 2px 6px rgba(0,0,0,.35),0 12px 32px rgba(0,0,0,.55);
+
+    --chart-ink:#D5DDE8;
+    --chart-grid:#263142;
+    --chart-axis:#A8B5C8;
+    --chart-highlight:#4EB3F0;
+    --chart-cat-1:#D3ECFB;
+    --chart-cat-2:#4EB3F0;
+    --chart-cat-3:#6FC2B0;
+    --chart-cat-4:#8A9AB0;
+    --chart-seq-1:#1E3A57;
+    --chart-seq-2:#2C5F8F;
+    --chart-seq-3:#3A86C4;
+    --chart-seq-4:#4EB3F0;
+    --chart-seq-5:#8FD0F7;
+    --chart-seq-6:#D3ECFB;
+  }
+}
+
+/* ---- Semantic roles: dark (pinned) — keep identical to the block above ---- */
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --color-bg:#0E131B;
+  --color-surface:#161D28;
+  --color-surface-sunken:#0A0E14;
+  --color-surface-raised:#1E2736;
+  --color-surface-brand:#12263D;
+
+  --color-text:#D5DDE8;
+  --color-text-heading:#F1F5FA;
+  --color-text-muted:#A8B5C8;
+  --color-text-disabled:#6B7D96;
+
+  --color-link:#58B8F2;
+  --color-link-hover:#8FD0F7;
+
+  --color-primary:#4EB3F0;
+  --color-primary-hover:#6BC3F5;
+  --color-primary-active:#8FD0F7;
+  --color-on-primary:#0E131B;
+
+  --color-accent:#4EB3F0;
+  --color-warm:#E8A02E;
+
+  --color-border-subtle:#263142;
+  --color-border-control:#6B7D96;
+  --color-border-control-hover:#8A9AB0;
+
+  --color-focus:#66C4FF;
+
+  --color-selection:#1F4A70;
+  --color-disabled-bg:#161D28;
+
+  --color-info-fg:#8FC8F5;
+  --color-info-bg:#12263D;
+  --color-info-border:#3A7FB8;
+  --color-success-fg:#6FD3A8;
+  --color-success-bg:#10291F;
+  --color-success-border:#2F8F6B;
+  --color-warning-fg:#F2C46B;
+  --color-warning-bg:#2E2410;
+  --color-warning-border:#B4761A;
+  --color-danger-fg:#FF9A8F;
+  --color-danger-bg:#33171A;
+  --color-danger-border:#C8463C;
+
+  --shadow-popover:0 4px 16px rgba(0,0,0,.45);
+  --shadow-overlay:0 2px 6px rgba(0,0,0,.35),0 12px 32px rgba(0,0,0,.55);
+
+  --chart-ink:#D5DDE8;
+  --chart-grid:#263142;
+  --chart-axis:#A8B5C8;
+  --chart-highlight:#4EB3F0;
+  --chart-cat-1:#D3ECFB;
+  --chart-cat-2:#4EB3F0;
+  --chart-cat-3:#6FC2B0;
+  --chart-cat-4:#8A9AB0;
+  --chart-seq-1:#1E3A57;
+  --chart-seq-2:#2C5F8F;
+  --chart-seq-3:#3A86C4;
+  --chart-seq-4:#4EB3F0;
+  --chart-seq-5:#8FD0F7;
+  --chart-seq-6:#D3ECFB;
+}
+
+
+:root{
+  --font-sans:"Geomini","Gmarket Sans","Gmarket Sans TTF","GmarketSans",
+              "Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  --font-latin:"Geomini","Gmarket Sans","Helvetica Neue",Arial,sans-serif;
+  --font-korean:"Gmarket Sans","Gmarket Sans TTF","GmarketSans",
+                "Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+}
+
+/* 개념 노트 조판 — hs-vilab-frontend-design 토큰 위에 얹은 문서용 규칙 */
+html{ -webkit-text-size-adjust:100%; background:var(--color-bg); }
+body{
+  margin:0; background:var(--color-bg); color:var(--color-text);
+  font-family:var(--font-sans);
+  font-size:var(--text-md);          /* 18px — 한국어 장문 본문 */
+  line-height:var(--leading-loose);  /* 1.75 */
+  font-weight:var(--weight-regular);
+  word-break:keep-all; overflow-wrap:break-word;
+  -webkit-font-smoothing:antialiased;
+}
+.page{
+  max-width:calc(var(--measure-ko) + var(--space-12));  /* 36em 본문 폭 + 여백 */
+  margin:0 auto;
+  padding:var(--space-16) var(--space-6) var(--space-24);
+}
+
+h1,h2,h3,h4{
+  color:var(--color-text-heading); font-weight:var(--weight-bold);
+  line-height:var(--leading-snug); margin:0;
+  text-wrap:balance; overflow-wrap:break-word;
+}
+h1{ font-size:var(--text-3xl); line-height:var(--leading-tight);
+    letter-spacing:var(--tracking-tight); margin-bottom:var(--space-5); }
+h2{ font-size:var(--text-xl); margin:var(--space-12) 0 var(--space-3); }
+h3{ font-size:var(--text-lg); margin:var(--space-8) 0 var(--space-3); }
+h4{ font-size:var(--text-base); margin:var(--space-6) 0 var(--space-2); }
+
+p{ margin:0 0 var(--space-4); text-wrap:pretty; }
+ul,ol{ margin:0 0 var(--space-4); padding-left:1.45em; }
+li{ margin-bottom:var(--space-1); }
+li::marker{ color:var(--color-text-muted); }
+ul ul,ol ol,ul ol,ol ul{ margin:var(--space-2) 0 var(--space-1); }
+
+strong{ font-weight:var(--weight-bold); }
+/* 강조는 색이 아니라 굵기로 표시한다. 웜 액센트는 글자에 쓰지 않는다. */
+em{ font-style:normal; font-weight:var(--weight-medium); }
+
+a{ color:var(--color-link); text-decoration:underline;
+   text-underline-offset:.18em; text-decoration-thickness:1px; }
+a:hover{ color:var(--color-link-hover); }
+:focus-visible{ outline:2px solid transparent; outline-offset:2px; box-shadow:var(--focus-ring); }
+::selection{ background:var(--color-selection); color:var(--color-text-heading); }
+
+code,kbd,samp{ font-family:var(--font-mono); font-size:.9em;
+  background:var(--color-surface-sunken); padding:.1em .35em;
+  border-radius:var(--radius-control); }
+pre{ font-family:var(--font-mono); font-size:.88em; line-height:1.6;
+  background:var(--color-surface-sunken); border:1px solid var(--color-border-subtle);
+  border-radius:var(--radius-panel); padding:var(--space-4);
+  margin:var(--space-5) 0; overflow-x:auto; }
+pre code{ background:none; padding:0; font-size:1em; border-radius:0; }
+
+blockquote{ margin:var(--space-6) 0; padding:var(--space-4) var(--space-5);
+  background:var(--color-surface-sunken); border-radius:var(--radius-panel); }
+blockquote p:last-child{ margin-bottom:0; }
+
+hr{ border:0; border-top:1px solid var(--color-border-subtle); margin:var(--space-10) 0; }
+
+/* 표: 헤더는 굵기와 밑줄로, 행은 옅은 구분선으로. 얼룩(zebra)은 쓰지 않는다. */
+.table-wrap{ overflow-x:auto; margin:var(--space-5) 0; border-radius:var(--radius-media); }
+table{ border-collapse:collapse; width:100%; font-size:var(--text-base);
+  font-variant-numeric:tabular-nums; }
+th,td{ padding:var(--space-2) var(--space-3); text-align:left; vertical-align:top; }
+th{ color:var(--color-text-heading); font-weight:var(--weight-bold); white-space:nowrap;
+  border-bottom:var(--border-rule) solid var(--color-text-heading); }
+td{ border-bottom:1px solid var(--color-border-subtle); }
+td mjx-container{ white-space:nowrap; }
+
+mjx-container[display="true"]{ margin:var(--space-5) 0 !important;
+  overflow-x:auto; overflow-y:hidden; }
+
+img,svg,video{ max-width:100%; height:auto; }
+figure{ margin:var(--space-6) 0; }
+figcaption{ color:var(--color-text-muted); font-size:var(--text-sm); margin-top:var(--space-2); }
+
+@media print{
+  @page{ size:A4; margin:16mm 16mm; }
+  /* 인쇄는 항상 라이트로 고정한다. 브라우저는 기본으로 배경을 인쇄하지 않으므로,
+     다크 테마 값이 남으면 흰 종이에 흰 글자가 찍힌다. 값은 tokens.css 라이트와 같다. */
+  html,body{ background:#fff; color-scheme:light;
+    --color-bg:#FFFFFF; --color-text:#434343; --color-text-heading:#032E6E;
+    --color-text-muted:#626466; --color-link:#0A4DA1;
+    --color-surface-sunken:#F3F4F4; --color-border-subtle:#E4E5E5; }
+  body{ font-size:10pt; line-height:1.56; }
+  .page{ max-width:none; padding:0; }
+  h1{ font-size:16pt; margin-bottom:7pt; }
+  h2{ font-size:12pt; margin:13pt 0 5pt; }
+  h3{ font-size:10.5pt; margin:12pt 0 4pt; }
+  h4{ font-size:10pt; margin:10pt 0 3pt; }
+  h2,h3,h4{ break-after:avoid; }
+  p,ul,ol,li{ orphans:2; widows:2; }
+  .table-wrap{ overflow:visible; break-inside:avoid; }
+  table,tr,thead{ break-inside:avoid; }
+  th,td{ font-size:9.5pt; padding:5pt 7pt; }
+  mjx-container[display="true"]{ break-inside:avoid; margin:8pt 0 !important; }
+  pre,blockquote,figure{ break-inside:avoid; }
+}
+
+/* 본문 폭이 좁을 때: h1이 단어 하나로 넘치지 않게, 여백을 줄인다. */
+@media (max-width:640px){
+  .page{ padding:var(--space-10) var(--space-5) var(--space-16); }
+  h1{ font-size:var(--text-2xl); }
+  h2{ font-size:var(--text-lg); margin-top:var(--space-10); }
+}
+</style>
+<link rel="stylesheet" href="../assets/site-fonts.css">
+</head>
+<body><div class="page">
+<h1>§2.2 Diffusion Models — 실패하는 코드에서 출발</h1>
+<h2>1. 앞 절이 남긴 질문</h2>
+<p>§2.1의 flow model은 같은 $x_0$에서 출발하면 언제나 같은 $x_1$을 냅니다. 같은 조건으로 여러 장을 뽑아야 할 때 이 결정론은 곤란합니다. §2.1의 Euler 코드를 그대로 SDE로 늘리면 실패합니다. 잡음 항에 $h$를 곱하면 격자를 촘촘히 할수록 잡음이 사라지기 때문입니다. 왜 그런지, 무엇으로 고치는지가 §2.2의 내용입니다.</p>
+<h2>2. 정의와 수식</h2>
+<p>브라운 운동 $W_t$의 정의는 네 항목입니다.</p>
+<ul>
+<li>$W_0 = 0$</li>
+<li>경로가 연속</li>
+<li>증분 $W_t - W_s \sim \mathcal{N}(0, (t-s)I)$</li>
+<li>겹치지 않는 증분이 독립</li>
+</ul>
+<p>이 정의를 코드로 옮긴 것이 Eq.(5)입니다.</p>
+<p>$$W_{t+h} = W_t + \sqrt{h}\,\varepsilon_t, \qquad \varepsilon_t \sim \mathcal{N}(0, I)$$</p>
+<p>여기에 drift를 더한 것이 Eq.(6)입니다.</p>
+<p>$$X_{t+h} = X_t + h\,u_t(X_t) + \sigma_t\,(W_{t+h} - W_t) + h\,R_t(h)$$</p>
+<p>축약 표기는 Eq.(7a)</p>
+<p>$$dX_t = u_t(X_t)\,dt + \sigma_t\,dW_t$$</p>
+<p>이고 원문은 이 표기가 순전히 비형식적이라고 밝힙니다. Theorem 5는 $u$가 연속미분가능하고 도함수가 유계, $\sigma_t$가 연속이면 Eq.(7)의 해가 유일하다고 말합니다. $\sigma_t = 0$이면 ODE이므로 ODE는 SDE의 특수한 경우로 들어갑니다.</p>
+<h2>3. 그 형태가 되는 이유: 실패한 코드에서 고친 코드로</h2>
+<p>먼저 틀린 버전을 짜 봅니다.</p>
+<p>$$X_{t+h} = X_t + h\,u_t(X_t) + h\,\sigma_t\,\varepsilon_t \qquad \text{(틀린 버전)}$$</p>
+<p>$h$를 절반으로 줄이면 잡음도 절반이 됩니다. 스텝 수는 두 배가 되지만 스텝당 분산이 $h^2\sigma^2$이므로 합이</p>
+<p>$$n\,h^2\sigma^2 = h\,T\,\sigma^2$$</p>
+<p>가 되고 $h \to 0$에서 $0$으로 갑니다. 잡음이 사라집니다.</p>
+<p>고친 버전이 Eq.(9)입니다.</p>
+<p>$$X_{t+h} = X_t + h\,u_t(X_t) + \sqrt{h}\,\sigma_t\,\varepsilon_t$$</p>
+<p>스텝당 분산이 $h\sigma^2$이므로 $n$개 합이</p>
+<p>$$n\,h\,\sigma^2 = T\,\sigma^2$$</p>
+<p>입니다. $h$를 줄여도 총 잡음이 남습니다. 근거는 정의의 첫 항목입니다. 증분의 분산이 시간에 선형이므로 스텝 분산이 $h$에 비례해야 하고 표준편차는 그 제곱근인 $\sqrt{h}$가 됩니다. Algorithm 2가 Eq.(9)를 그대로 씁니다.</p>
+<p>OU 예제는 Eq.(8)</p>
+<p>$$dX_t = -\theta X_t\,dt + \sigma\,dW_t$$</p>
+<p>이고 drift $-\theta x$는 원점으로 되돌리며 $t \to \infty$에서 $\mathcal{N}\!\left(0, \dfrac{\sigma^2}{2\theta}\right)$로 수렴합니다.</p>
+<h2>4. 잃어버린 흐름 사상, 그리고 비유의 한계</h2>
+<p>SDE에는 $X_t = \phi_t(X_0)$인 흐름 사상이 없습니다(원문 p.11). 같은 $X_0$에서 출발해도 스텝마다 $\varepsilon$이 새로 뽑히므로 $X_t$가 $X_0$으로 결정되지 않습니다. Theorem 5가 보장하는 것은 확률과정의 유일성입니다. 개별 경로는 매번 달라도 그 경로들의 분포는 하나로 고정됩니다.</p>
+<p>취객의 걷기를 빌려 보십시오. 걸음마다 방향을 동전으로 새로 뽑고 $N$걸음 뒤 원점에서 벗어난 거리는 $N$에 비례하지 않고 $\sqrt{N}$에 비례합니다. 이 대응은 독립 증분을 방향을 새로 뽑는 동작에, 분산의 시간 선형성을 $\sqrt{N}$ 법칙에 연결합니다.</p>
+<p>깨지는 지점이 셋입니다.</p>
+<ol>
+<li>취객은 걸음 길이가 고정이고 속도가 있지만 브라운 운동은 속도가 정의되지 않고 경로가 어디서도 미분되지 않습니다.</li>
+<li>취객에게는 되돌리는 힘이 없지만 OU에는 $-\theta x$가 있습니다.</li>
+<li>취객은 격자 위를 걷지만 여기서는 $d$차원 연속공간입니다.</li>
+</ol>
+<h2>5. 다음 절 예고</h2>
+<p>§3.1 조건부·주변 확률경로로 갑니다. SDE가 왜 필요한지는 §4에서 완전히 밝혀집니다. 지금은 기계 소개 단계입니다.</p>
+<h2>6. 막힌 지점 진단 질문 (3회차)</h2>
+<ol>
+<li>틀린 버전에서 $h \to 0$이면 잡음이 왜 사라집니까. $n$과 $h$의 관계로 설명해 보십시오.</li>
+<li>SDE에 흐름 사상이 없다는 것은 무엇이 결정되지 않는다는 뜻이며 Theorem 5의 유일성은 무엇에 대한 것입니까.</li>
+<li>OU process에서 $\sigma$를 2배로 키우면 정상분포 표준편차는 몇 배가 됩니까. $\sigma_t = 0$이면 어떤 모델이 남습니까.</li>
+</ol>
+<hr />
+<p>이해하셨으면 '이해했다'라고 답해 주세요.</p>
+</div></body></html>

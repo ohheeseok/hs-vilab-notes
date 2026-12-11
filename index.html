@@ -1,0 +1,612 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>개념 노트 보드</title>
+<style>
+/* hs-vilab-frontend-design — design tokens.
+   Self-contained: no @import, no external URL. Pair with fonts.css (and base.css
+   if you want the element defaults). Light theme lives on :root; the dark theme is
+   applied by the OS setting unless the page pins data-theme="light", and always
+   when it sets data-theme="dark". The two dark blocks must stay identical —
+   scripts/verify_skill.py checks that. */
+
+:root{
+  color-scheme:light;
+
+  /* ---- Brand palette: fixed values, never re-tinted per project ---- */
+  --hs-sky-blue:#048DDB;     /* Pantone 2915 C */
+  --hs-blue:#0A4DA1;         /* Pantone 2728 C */
+  --hs-dark-blue:#032E6E;    /* Pantone 281 C  */
+  --hs-grey:#626466;         /* Pantone 424 C  */
+
+  --hs-sky-blue-60:#69BCEA;
+  --hs-sky-blue-30:#B4DDF4;
+  --hs-sky-blue-10:#E6F4FC;
+  --hs-blue-hover:#084087;   /* one step between Blue and Dark Blue */
+  --hs-blue-10:#E7EDF5;
+  --hs-grey-70:#8A8C8E;
+  --hs-grey-40:#B9BABB;
+  --hs-grey-15:#E4E5E5;
+  --hs-grey-06:#F3F4F4;
+  --hs-ink:#434343;
+  --hs-teal:#134F5C;
+  --hs-warm:#E8A02E;         /* the one warm accent: markers only, never text */
+
+  /* ---- Typography ---- */
+  --font-sans:"Geomini","GmarketSans","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  --font-latin:"Geomini","Helvetica Neue",Arial,sans-serif;
+  --font-korean:"GmarketSans","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  --font-mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+
+  --weight-light:300;
+  --weight-regular:400;
+  --weight-medium:500;
+  --weight-bold:700;
+
+  /* Classic typographic scale (12·14·16·18·21·24·30·36·48·60·72) in rem */
+  --text-xs:.75rem;
+  --text-sm:.875rem;
+  --text-base:1rem;
+  --text-md:1.125rem;
+  --text-lg:1.3125rem;
+  --text-xl:1.5rem;
+  --text-2xl:1.875rem;
+  --text-3xl:2.25rem;
+  --text-4xl:3rem;
+  --text-5xl:3.75rem;
+  --text-6xl:4.5rem;
+
+  --leading-tight:1.15;
+  --leading-snug:1.3;
+  --leading-normal:1.6;      /* Hangul body needs more than the Latin default */
+  --leading-loose:1.75;
+
+  --tracking-tight:-0.015em; /* large display sizes only */
+  --tracking-normal:0;
+
+  --measure-ko:36em;         /* ~32–40 Hangul characters per line */
+  --measure-en:68ch;
+
+  /* ---- Space (4px base) ---- */
+  --space-1:.25rem;
+  --space-2:.5rem;
+  --space-3:.75rem;
+  --space-4:1rem;
+  --space-5:1.25rem;
+  --space-6:1.5rem;
+  --space-8:2rem;
+  --space-10:2.5rem;
+  --space-12:3rem;
+  --space-16:4rem;
+  --space-20:5rem;
+  --space-24:6rem;
+  --space-32:8rem;
+
+  /* ---- Shape: radius is assigned by role, not one value everywhere ---- */
+  --radius-none:0;
+  --radius-media:2px;        /* figures, tables, image frames */
+  --radius-control:4px;      /* buttons, inputs, badges */
+  --radius-panel:6px;        /* panels that hold a discrete object */
+  --radius-overlay:8px;      /* dialogs, popovers, menus */
+  --radius-pill:999px;       /* tags and status chips only */
+
+  --border-hairline:1px;
+  --border-rule:2px;
+
+  /* ---- Motion ---- */
+  --duration-fast:120ms;
+  --duration-base:180ms;
+  --duration-slow:280ms;
+  --ease-standard:cubic-bezier(.4,0,.2,1);
+  --ease-out:cubic-bezier(0,0,.2,1);
+
+  /* ---- Semantic roles: light ---- */
+  --color-bg:#FFFFFF;
+  --color-surface:#FFFFFF;
+  --color-surface-sunken:var(--hs-grey-06);
+  --color-surface-raised:#FFFFFF;
+  --color-surface-brand:var(--hs-sky-blue-10);
+
+  --color-text:var(--hs-ink);
+  --color-text-heading:var(--hs-dark-blue);
+  --color-text-muted:var(--hs-grey);
+  --color-text-disabled:var(--hs-grey-70);
+
+  --color-link:var(--hs-blue);
+  --color-link-hover:var(--hs-dark-blue);
+
+  --color-primary:var(--hs-blue);
+  --color-primary-hover:var(--hs-blue-hover);
+  --color-primary-active:var(--hs-dark-blue);
+  --color-on-primary:#FFFFFF;
+
+  --color-accent:var(--hs-sky-blue);   /* non-text: focus, selection, chart highlight, large display */
+  --color-warm:var(--hs-warm);
+
+  --color-border-subtle:var(--hs-grey-15);   /* dividers only (1.26:1) */
+  --color-border-control:var(--hs-grey-70);  /* inputs, checkboxes: ≥3:1 */
+  --color-border-control-hover:var(--hs-grey);
+
+  --color-focus:var(--hs-sky-blue);
+  --focus-ring:0 0 0 2px var(--color-bg),0 0 0 4px var(--color-focus);
+
+  --color-selection:var(--hs-sky-blue-30);
+  --color-disabled-bg:var(--hs-grey-06);
+
+  --color-info-fg:var(--hs-blue);
+  --color-info-bg:var(--hs-blue-10);
+  --color-info-border:#3B71B4;
+  --color-success-fg:#1E7A5A;
+  --color-success-bg:#E6F3EE;
+  --color-success-border:#2F8F6B;
+  --color-warning-fg:#784B00;
+  --color-warning-bg:#FFF4DF;
+  --color-warning-border:#B4761A;
+  --color-danger-fg:#B3271E;
+  --color-danger-bg:#FBEAE8;
+  --color-danger-border:#C8463C;
+
+  --shadow-none:none;
+  --shadow-popover:0 4px 16px rgba(3,46,110,.12);
+  --shadow-overlay:0 2px 6px rgba(3,46,110,.08),0 12px 32px rgba(3,46,110,.16);
+
+  /* Charts: ink-first; one series may take the accent */
+  --chart-ink:var(--hs-ink);
+  --chart-grid:var(--hs-grey-15);
+  --chart-axis:var(--hs-grey);
+  --chart-highlight:var(--hs-sky-blue);
+  --chart-cat-1:var(--hs-dark-blue);
+  --chart-cat-2:var(--hs-sky-blue);
+  --chart-cat-3:var(--hs-teal);
+  --chart-cat-4:var(--hs-grey);
+  --chart-seq-1:var(--hs-sky-blue-10);
+  --chart-seq-2:var(--hs-sky-blue-30);
+  --chart-seq-3:var(--hs-sky-blue-60);
+  --chart-seq-4:var(--hs-sky-blue);
+  --chart-seq-5:var(--hs-blue);
+  --chart-seq-6:var(--hs-dark-blue);
+
+  /* Media keeps a white mat in both themes — figures are authored on white */
+  --color-media-mat:#FFFFFF;
+}
+
+/* ---- Semantic roles: dark (system setting) ---- */
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --color-bg:#0E131B;
+    --color-surface:#161D28;
+    --color-surface-sunken:#0A0E14;
+    --color-surface-raised:#1E2736;
+    --color-surface-brand:#12263D;
+
+    --color-text:#D5DDE8;
+    --color-text-heading:#F1F5FA;
+    --color-text-muted:#A8B5C8;
+    --color-text-disabled:#6B7D96;
+
+    --color-link:#58B8F2;
+    --color-link-hover:#8FD0F7;
+
+    --color-primary:#4EB3F0;
+    --color-primary-hover:#6BC3F5;
+    --color-primary-active:#8FD0F7;
+    --color-on-primary:#0E131B;
+
+    --color-accent:#4EB3F0;
+    --color-warm:#E8A02E;
+
+    --color-border-subtle:#263142;
+    --color-border-control:#6B7D96;
+    --color-border-control-hover:#8A9AB0;
+
+    --color-focus:#66C4FF;
+
+    --color-selection:#1F4A70;
+    --color-disabled-bg:#161D28;
+
+    --color-info-fg:#8FC8F5;
+    --color-info-bg:#12263D;
+    --color-info-border:#3A7FB8;
+    --color-success-fg:#6FD3A8;
+    --color-success-bg:#10291F;
+    --color-success-border:#2F8F6B;
+    --color-warning-fg:#F2C46B;
+    --color-warning-bg:#2E2410;
+    --color-warning-border:#B4761A;
+    --color-danger-fg:#FF9A8F;
+    --color-danger-bg:#33171A;
+    --color-danger-border:#C8463C;
+
+    --shadow-popover:0 4px 16px rgba(0,0,0,.45);
+    --shadow-overlay:0 2px 6px rgba(0,0,0,.35),0 12px 32px rgba(0,0,0,.55);
+
+    --chart-ink:#D5DDE8;
+    --chart-grid:#263142;
+    --chart-axis:#A8B5C8;
+    --chart-highlight:#4EB3F0;
+    --chart-cat-1:#D3ECFB;
+    --chart-cat-2:#4EB3F0;
+    --chart-cat-3:#6FC2B0;
+    --chart-cat-4:#8A9AB0;
+    --chart-seq-1:#1E3A57;
+    --chart-seq-2:#2C5F8F;
+    --chart-seq-3:#3A86C4;
+    --chart-seq-4:#4EB3F0;
+    --chart-seq-5:#8FD0F7;
+    --chart-seq-6:#D3ECFB;
+  }
+}
+
+/* ---- Semantic roles: dark (pinned) — keep identical to the block above ---- */
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --color-bg:#0E131B;
+  --color-surface:#161D28;
+  --color-surface-sunken:#0A0E14;
+  --color-surface-raised:#1E2736;
+  --color-surface-brand:#12263D;
+
+  --color-text:#D5DDE8;
+  --color-text-heading:#F1F5FA;
+  --color-text-muted:#A8B5C8;
+  --color-text-disabled:#6B7D96;
+
+  --color-link:#58B8F2;
+  --color-link-hover:#8FD0F7;
+
+  --color-primary:#4EB3F0;
+  --color-primary-hover:#6BC3F5;
+  --color-primary-active:#8FD0F7;
+  --color-on-primary:#0E131B;
+
+  --color-accent:#4EB3F0;
+  --color-warm:#E8A02E;
+
+  --color-border-subtle:#263142;
+  --color-border-control:#6B7D96;
+  --color-border-control-hover:#8A9AB0;
+
+  --color-focus:#66C4FF;
+
+  --color-selection:#1F4A70;
+  --color-disabled-bg:#161D28;
+
+  --color-info-fg:#8FC8F5;
+  --color-info-bg:#12263D;
+  --color-info-border:#3A7FB8;
+  --color-success-fg:#6FD3A8;
+  --color-success-bg:#10291F;
+  --color-success-border:#2F8F6B;
+  --color-warning-fg:#F2C46B;
+  --color-warning-bg:#2E2410;
+  --color-warning-border:#B4761A;
+  --color-danger-fg:#FF9A8F;
+  --color-danger-bg:#33171A;
+  --color-danger-border:#C8463C;
+
+  --shadow-popover:0 4px 16px rgba(0,0,0,.45);
+  --shadow-overlay:0 2px 6px rgba(0,0,0,.35),0 12px 32px rgba(0,0,0,.55);
+
+  --chart-ink:#D5DDE8;
+  --chart-grid:#263142;
+  --chart-axis:#A8B5C8;
+  --chart-highlight:#4EB3F0;
+  --chart-cat-1:#D3ECFB;
+  --chart-cat-2:#4EB3F0;
+  --chart-cat-3:#6FC2B0;
+  --chart-cat-4:#8A9AB0;
+  --chart-seq-1:#1E3A57;
+  --chart-seq-2:#2C5F8F;
+  --chart-seq-3:#3A86C4;
+  --chart-seq-4:#4EB3F0;
+  --chart-seq-5:#8FD0F7;
+  --chart-seq-6:#D3ECFB;
+}
+
+
+:root{
+  --font-sans:"Geomini","Gmarket Sans","Gmarket Sans TTF","GmarketSans",
+              "Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  --font-latin:"Geomini","Gmarket Sans","Helvetica Neue",Arial,sans-serif;
+  --font-korean:"Gmarket Sans","Gmarket Sans TTF","GmarketSans",
+                "Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+}
+
+/* 보드 조판: 목록을 훑는 화면이라 한 줄에 날짜·제목·상태를 모아 둔다. */
+body{margin:0;background:var(--color-bg);color:var(--color-text);
+  font-family:var(--font-sans);font-size:var(--text-base);line-height:var(--leading-normal);
+  word-break:keep-all;-webkit-font-smoothing:antialiased;}
+.wrap{max-width:56rem;margin:0 auto;padding:var(--space-12) var(--space-6) var(--space-16);}
+header h1{margin:0 0 var(--space-2);font-size:var(--text-2xl);color:var(--color-text-heading);
+  font-weight:var(--weight-bold);line-height:var(--leading-snug);}
+.lead{margin:0;color:var(--color-text-muted);font-size:var(--text-sm);}
+.controls{display:flex;flex-wrap:wrap;gap:var(--space-2);margin:var(--space-6) 0 var(--space-4);
+  align-items:center;}
+input[type=search]{flex:1 1 16rem;min-width:12rem;padding:var(--space-2) var(--space-3);
+  font:inherit;font-size:var(--text-sm);color:var(--color-text);background:var(--color-bg);
+  border:1px solid var(--color-border-control);border-radius:var(--radius-control);}
+input[type=search]:focus-visible{outline:2px solid transparent;box-shadow:var(--focus-ring);}
+.filters{display:flex;gap:var(--space-2);flex-wrap:wrap;}
+.filter{font:inherit;font-size:var(--text-sm);padding:var(--space-1) var(--space-3);
+  border:1px solid var(--color-border-subtle);border-radius:var(--radius-pill);
+  background:var(--color-bg);color:var(--color-text-muted);cursor:pointer;}
+.filter[aria-pressed=true]{border-color:var(--color-text-heading);color:var(--color-text-heading);
+  font-weight:var(--weight-medium);}
+.filter:focus-visible{outline:2px solid transparent;box-shadow:var(--focus-ring);}
+ol.list{list-style:none;margin:0;padding:0;border-top:1px solid var(--color-border-subtle);}
+.row{display:flex;gap:var(--space-4);align-items:baseline;justify-content:space-between;
+  padding:var(--space-3) var(--space-2);border-bottom:1px solid var(--color-border-subtle);}
+.row:hover{background:var(--color-surface-sunken);}
+.row-main{display:grid;grid-template-columns:6.5rem 1fr;gap:0 var(--space-4);
+  text-decoration:none;color:inherit;flex:1 1 auto;min-width:0;}
+.row-main:focus-visible{outline:2px solid transparent;box-shadow:var(--focus-ring);}
+.row-date{color:var(--color-text-muted);font-size:var(--text-sm);
+  font-variant-numeric:tabular-nums;}
+.row-title{color:var(--color-text-heading);font-weight:var(--weight-medium);}
+.row-main:hover .row-title{text-decoration:underline;text-underline-offset:.18em;}
+.row-sub{grid-column:2;color:var(--color-text-muted);font-size:var(--text-sm);
+  margin-top:var(--space-1);}
+.row-meta{display:flex;gap:var(--space-2);align-items:center;flex:none;}
+.chip{font-size:var(--text-xs);padding:0 var(--space-2);border-radius:var(--radius-pill);
+  background:var(--color-surface-brand);color:var(--color-text-heading);}
+.chip-lesson{background:var(--color-surface-sunken);}
+.chip-paper{background:var(--color-surface-sunken);}
+.badge{font-size:var(--text-xs);color:var(--color-text-muted);border:1px solid var(--color-border-subtle);
+  border-radius:var(--radius-control);padding:0 var(--space-1);text-decoration:none;}
+.badge:hover{color:var(--color-text-heading);border-color:var(--color-border-control);}
+.badge-warn{color:var(--color-text-heading);border-color:var(--color-border-control);}
+.dim{color:var(--color-text-disabled);font-size:var(--text-xs);font-variant-numeric:tabular-nums;
+  min-width:3.5rem;text-align:right;}
+.empty{padding:var(--space-8) var(--space-2);color:var(--color-text-muted);}
+.count{font-size:var(--text-sm);color:var(--color-text-muted);margin:0 0 var(--space-3);}
+footer{margin-top:var(--space-8);color:var(--color-text-muted);font-size:var(--text-sm);}
+@media (max-width:640px){
+  .wrap{padding:var(--space-8) var(--space-4) var(--space-12);}
+  .row{flex-direction:column;gap:var(--space-2);}
+  .row-main{grid-template-columns:1fr;}
+  .row-date{order:-1;}
+  .row-sub{grid-column:1;}
+}
+@media print{
+  @page{margin:16mm;}
+  html,body{background:#fff;color-scheme:light;--color-bg:#FFFFFF;--color-text:#434343;
+    --color-text-heading:#032E6E;--color-text-muted:#626466;--color-border-subtle:#E4E5E5;
+    --color-surface-sunken:#F3F4F4;--color-surface-brand:#E6F4FC;}
+  .controls,footer{display:none;}
+}
+</style>
+<link rel="stylesheet" href="assets/site-fonts.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>개념 노트 보드</h1>
+    <p class="lead">개념 10편, 과외 2편, 발행본 3편. 최근 작성일 2026-12-08. 제목을 누르면 노트가 열립니다.</p>
+  </header>
+  <div class="controls">
+    <input type="search" id="q" placeholder="제목·주제로 찾기" aria-label="노트 검색">
+    <div class="filters" role="group" aria-label="종류 고르기">
+      <button class="filter" data-kind="all" aria-pressed="true">전체</button>
+      <button class="filter" data-kind="개념" aria-pressed="false">개념</button>
+      <button class="filter" data-kind="과외" aria-pressed="false">과외</button>
+      <button class="filter" data-kind="발행본" aria-pressed="false">발행본</button>
+    </div>
+  </div>
+  <p class="count" id="count"></p>
+  <ol class="list" id="list">
+      <li class="row" data-kind="개념" data-search="repl — 무엇을 하는 환경이고 rlm이 왜 쓰는가 read·eval·print·loop 네 동작, 배치 실행과의 차이, 에이전트 환경에서의 함정 hermes-expositor/notes/repl/repl_note.md 개념">
+        <a class="row-main" href="notes/repl/repl_note.html" target="_blank" rel="noopener">
+          <span class="row-date">2026-12-08</span>
+          <span class="row-title">REPL — 무엇을 하는 환경이고 RLM이 왜 쓰는가</span>
+          <span class="row-sub">read·eval·print·loop 네 동작, 배치 실행과의 차이, 에이전트 환경에서의 함정</span>
+        </a>
+        <span class="row-meta">
+          <span class="chip chip-note">개념</span>
+          <a class="badge " href="pdf/repl_note.pdf" target="_blank" rel="noopener">PDF</a>
+          <span class="dim">19KB</span>
+        </span>
+      </li>
+      <li class="row" data-kind="개념" data-search="라플라스 변환과 z변환 — 무엇을 하는 변환이고 왜 쓰는가 s = σ + jω, z = e^{st}, 그리고 기억 속 &#x27;polar 대 직교좌표&#x27;의 정체 hermes-expositor/notes/laplace_z/laplace_z_note.md 개념">
+        <a class="row-main" href="notes/laplace_z/laplace_z_note.html" target="_blank" rel="noopener">
+          <span class="row-date">2026-11-24</span>
+          <span class="row-title">라플라스 변환과 Z변환 — 무엇을 하는 변환이고 왜 쓰는가</span>
+          <span class="row-sub">s = σ + jω, z = e^{sT}, 그리고 기억 속 &#x27;polar 대 직교좌표&#x27;의 정체</span>
+        </a>
+        <span class="row-meta">
+          <span class="chip chip-note">개념</span>
+          <a class="badge " href="pdf/laplace_z_note.pdf" target="_blank" rel="noopener">PDF</a>
+          <span class="dim">23KB</span>
+        </span>
+      </li>
+      <li class="row" data-kind="개념" data-search="c 포인터와 2차원 배열 — 등식 정리 p[i] == *(p+i)에서 &amp;arr[i][j]까지, 틀린 표기 교정 포함 hermes-expositor/notes/c_pointers/c_pointer_2d_note.md 개념">
+        <a class="row-main" href="notes/c_pointers/c_pointer_2d_note.html" target="_blank" rel="noopener">
+          <span class="row-date">2026-11-23</span>
+          <span class="row-title">C 포인터와 2차원 배열 — 등식 정리</span>
+          <span class="row-sub">p[i] == *(p+i)에서 &amp;arr[i][j]까지, 틀린 표기 교정 포함</span>
+        </a>
+        <span class="row-meta">
+          <span class="chip chip-note">개념</span>
+          
+          <span class="dim">21KB</span>
+        </span>
+      </li>
+      <li class="row" data-kind="개념" data-search="mixture of experts (moe) 라우터가 토큰마다 expert 몇 개를 고른다 hermes-expositor/notes/moe/moe_note.md 개념">
+        <a class="row-main" href="notes/moe/moe_note.html" target="_blank" rel="noopener">
+          <span class="row-date">2026-11-15</span>
+          <span class="row-title">Mixture of Experts (MoE)</span>
+          <span class="row-sub">라우터가 토큰마다 expert 몇 개를 고른다</span>
+        </a>
+        <span class="row-meta">
+          <span class="chip chip-note">개념</span>
+          <a class="badge " href="pdf/moe_note.pdf" target="_blank" rel="noopener">PDF</a>
+          <span class="dim">20KB</span>
+        </span>
+      </li>
+      <li class="row" data-kind="개념" data-search="speculative decoding 초안을 먼저 쓰고 한 번에 검증하기 hermes-expositor/notes/speculative_decoding/speculative_decoding_note.md 개념">
+        <a class="row-main" href="notes/speculative_decoding/speculative_decoding_note.html" target="_blank" rel="noopener">
+          <span class="row-date">2026-11-10</span>
+          <span class="row-title">Speculative Decoding</span>
+          <span class="row-sub">초안을 먼저 쓰고 한 번에 검증하기</span>
+        </a>
+        <span class="row-meta">
+          <span class="chip chip-note">개념</span>
+          <a class="badge " href="pdf/speculative_decoding_note.pdf" target="_blank" rel="noopener">PDF</a>
+          <span class="dim">20KB</span>
+        </span>
+      </li>
+      <li class="row" data-kind="개념" data-search="프로세스와 스레드의 차이 주소 공간을 공유하는가 hermes-expositor/notes/process_thread/process_thread_note.md 개념">
+        <a class="row-main" href="notes/process_thread/process_thread_note.html" target="_blank" rel="noopener">
+          <span class="row-date">2026-11-09</span>
+          <span class="row-title">프로세스와 스레드의 차이</span>
+          <span class="row-sub">주소 공간을 공유하는가</span>
+        </a>
+        <span class="row-meta">
+          <span class="chip chip-note">개념</span>
+          <a class="badge " href="pdf/process_thread_note.pdf" target="_blank" rel="noopener">PDF</a>
+          <span class="dim">20KB</span>
+        </span>
+      </li>
+      <li class="row" data-kind="개념" data-search="looped transformer 필독 논문 목록 입문 4편, 설계 5편, 실패·한계 4편 hermes-expositor/notes/looped_transformer/looped_transformer_reading_list.md 개념">
+        <a class="row-main" href="notes/looped_transformer/looped_transformer_reading_list.html" target="_blank" rel="noopener">
+          <span class="row-date">2026-11-06</span>
+          <span class="row-title">Looped Transformer 필독 논문 목록</span>
+          <span class="row-sub">입문 4편, 설계 5편, 실패·한계 4편</span>
+        </a>
+        <span class="row-meta">
+          <span class="chip chip-note">개념</span>
+          
+          <span class="dim">21KB</span>
+        </span>
+      </li>
+      <li class="row" data-kind="개념" data-search="looped transformer — 개념·계보·설계 축 블록 하나를 r번 재사용하는 구조 hermes-expositor/notes/looped_transformer/looped_transformer_note.md 개념">
+        <a class="row-main" href="notes/looped_transformer/looped_transformer_note.html" target="_blank" rel="noopener">
+          <span class="row-date">2026-11-03</span>
+          <span class="row-title">Looped Transformer — 개념·계보·설계 축</span>
+          <span class="row-sub">블록 하나를 R번 재사용하는 구조</span>
+        </a>
+        <span class="row-meta">
+          <span class="chip chip-note">개념</span>
+          <a class="badge " href="pdf/looped_transformer_note.pdf" target="_blank" rel="noopener">PDF</a>
+          <span class="dim">25KB</span>
+        </span>
+      </li>
+      <li class="row" data-kind="과외" data-search="mit 6.s184 · §3.1 조건부·주변 확률경로 6회차 — 학습을 시작하기 전에, 중간 구간이 무엇이어야 하는지 정한다 hermes-expositor/lessons/mit_6s184/lesson_3_1.md 과외">
+        <a class="row-main" href="lessons/lesson_3_1.html" target="_blank" rel="noopener">
+          <span class="row-date">2026-11-02</span>
+          <span class="row-title">MIT 6.S184 · §3.1 조건부·주변 확률경로</span>
+          <span class="row-sub">6회차 — 학습을 시작하기 전에, 중간 구간이 무엇이어야 하는지 정한다</span>
+        </a>
+        <span class="row-meta">
+          <span class="chip chip-lesson">과외</span>
+          <a class="badge " href="pdf/lesson_3_1.pdf" target="_blank" rel="noopener">PDF</a>
+          <span class="dim">23KB</span>
+        </span>
+      </li>
+      <li class="row" data-kind="개념" data-search="gepa — reflective prompt evolution 반성으로 프롬프트를 진화시켜 grpo와 비교한 논문 hermes-expositor/notes/gepa/gepa_note.md 개념">
+        <a class="row-main" href="notes/gepa/gepa_note.html" target="_blank" rel="noopener">
+          <span class="row-date">2026-10-29</span>
+          <span class="row-title">GEPA — Reflective Prompt Evolution</span>
+          <span class="row-sub">반성으로 프롬프트를 진화시켜 GRPO와 비교한 논문</span>
+        </a>
+        <span class="row-meta">
+          <span class="chip chip-note">개념</span>
+          <a class="badge " href="pdf/gepa_note.pdf" target="_blank" rel="noopener">PDF</a>
+          <span class="dim">28KB</span>
+        </span>
+      </li>
+      <li class="row" data-kind="개념" data-search="dspy 생태계 signature·module·optimizer, 그리고 그 주변 hermes-expositor/notes/dspy/dspy_ecosystem.md 개념">
+        <a class="row-main" href="notes/dspy/dspy_ecosystem.html" target="_blank" rel="noopener">
+          <span class="row-date">2026-10-29</span>
+          <span class="row-title">DSPy 생태계</span>
+          <span class="row-sub">Signature·Module·Optimizer, 그리고 그 주변</span>
+        </a>
+        <span class="row-meta">
+          <span class="chip chip-note">개념</span>
+          <a class="badge " href="pdf/dspy_ecosystem.pdf" target="_blank" rel="noopener">PDF</a>
+          <span class="dim">23KB</span>
+        </span>
+      </li>
+      <li class="row" data-kind="발행본" data-search="미분방정식 입문 값이 아니라 함수를 구하는 방정식 lecture_pdfs/de_intro.md 발행본">
+        <a class="row-main" href="papers/de_intro.html" target="_blank" rel="noopener">
+          <span class="row-date">2026-10-26</span>
+          <span class="row-title">미분방정식 입문</span>
+          <span class="row-sub">값이 아니라 함수를 구하는 방정식</span>
+        </a>
+        <span class="row-meta">
+          <span class="chip chip-paper">발행본</span>
+          <a class="badge " href="pdf/de_intro.pdf" target="_blank" rel="noopener">PDF</a>
+          <span class="dim">19KB</span>
+        </span>
+      </li>
+      <li class="row" data-kind="발행본" data-search="dμ/μ = p·dt 는 나눗셈인가 미분기호를 분수처럼 다뤄도 되는 이유와 안 되는 이유 lecture_pdfs/differentials.md 발행본">
+        <a class="row-main" href="papers/differentials.html" target="_blank" rel="noopener">
+          <span class="row-date">2026-10-26</span>
+          <span class="row-title">dμ/μ = p·dt 는 나눗셈인가</span>
+          <span class="row-sub">미분기호를 분수처럼 다뤄도 되는 이유와 안 되는 이유</span>
+        </a>
+        <span class="row-meta">
+          <span class="chip chip-paper">발행본</span>
+          <a class="badge " href="pdf/differentials.pdf" target="_blank" rel="noopener">PDF</a>
+          <span class="dim">22KB</span>
+        </span>
+      </li>
+      <li class="row" data-kind="과외" data-search="mit 6.s184 · §2.2 diffusion models 3회차 — 실패하는 코드에서 출발 hermes-expositor/lessons/mit_6s184/lesson_2_2.md 과외">
+        <a class="row-main" href="lessons/lesson_2_2.html" target="_blank" rel="noopener">
+          <span class="row-date">2026-10-26</span>
+          <span class="row-title">MIT 6.S184 · §2.2 Diffusion Models</span>
+          <span class="row-sub">3회차 — 실패하는 코드에서 출발</span>
+        </a>
+        <span class="row-meta">
+          <span class="chip chip-lesson">과외</span>
+          <a class="badge " href="pdf/lesson_2_2.pdf" target="_blank" rel="noopener">PDF</a>
+          <span class="dim">19KB</span>
+        </span>
+      </li>
+      <li class="row" data-kind="발행본" data-search="1계 선형 ode의 적분인자와 형태별 closed form 패턴 유도 한 번, 예제 아홉 개 lecture_pdfs/ode_patterns.md 발행본">
+        <a class="row-main" href="papers/ode_patterns.html" target="_blank" rel="noopener">
+          <span class="row-date">2026-10-26</span>
+          <span class="row-title">1계 선형 ODE의 적분인자와 형태별 closed form 패턴</span>
+          <span class="row-sub">유도 한 번, 예제 아홉 개</span>
+        </a>
+        <span class="row-meta">
+          <span class="chip chip-paper">발행본</span>
+          <a class="badge " href="pdf/ode_patterns.pdf" target="_blank" rel="noopener">PDF</a>
+          <span class="dim">26KB</span>
+        </span>
+      </li>
+  </ol>
+  <p class="empty" id="empty" hidden>해당하는 노트가 없습니다.</p>
+  <footer>노트 15편. 워크스페이스의 md에서 매번 새로 뽑으므로, 노트를 고치고 <code>tools/build_notes_site.py</code>를 다시 돌리면 이 보드도 함께 갱신됩니다.</footer>
+</div>
+<script>
+(function(){
+  var q=document.getElementById('q'), list=document.getElementById('list'),
+      rows=[].slice.call(list.querySelectorAll('.row')),
+      count=document.getElementById('count'), empty=document.getElementById('empty'),
+      filters=[].slice.call(document.querySelectorAll('.filter')), kind='all';
+  function apply(){
+    var t=q.value.trim().toLowerCase(), shown=0;
+    rows.forEach(function(r){
+      var okKind=(kind==='all'||r.dataset.kind===kind);
+      var okText=(!t||r.dataset.search.indexOf(t)>-1);
+      var ok=okKind&&okText;
+      r.hidden=!ok; if(ok) shown++;
+    });
+    count.textContent=shown+'편 표시';
+    empty.hidden=shown!==0;
+  }
+  q.addEventListener('input',apply);
+  filters.forEach(function(b){
+    b.addEventListener('click',function(){
+      kind=b.dataset.kind;
+      filters.forEach(function(x){x.setAttribute('aria-pressed', String(x===b));});
+      apply();
+    });
+  });
+  apply();
+})();
+</script>
+</body></html>
