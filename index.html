@@ -5,12 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>개념 노트 보드</title>
 <style>
-/* hs-vilab-frontend-design — design tokens.
-   Self-contained: no @import, no external URL. Pair with fonts.css (and base.css
-   if you want the element defaults). Light theme lives on :root; the dark theme is
-   applied by the OS setting unless the page pins data-theme="light", and always
-   when it sets data-theme="dark". The two dark blocks must stay identical —
-   scripts/verify_skill.py checks that. */
+/* 라이트 전용: 다크 테마 규칙 제거(2026-12-11) */
+
 
 :root{
   color-scheme:light;
@@ -172,139 +168,11 @@
   --color-media-mat:#FFFFFF;
 }
 
-/* ---- Semantic roles: dark (system setting) ---- */
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){
-    color-scheme:dark;
-    --color-bg:#0E131B;
-    --color-surface:#161D28;
-    --color-surface-sunken:#0A0E14;
-    --color-surface-raised:#1E2736;
-    --color-surface-brand:#12263D;
 
-    --color-text:#D5DDE8;
-    --color-text-heading:#F1F5FA;
-    --color-text-muted:#A8B5C8;
-    --color-text-disabled:#6B7D96;
 
-    --color-link:#58B8F2;
-    --color-link-hover:#8FD0F7;
 
-    --color-primary:#4EB3F0;
-    --color-primary-hover:#6BC3F5;
-    --color-primary-active:#8FD0F7;
-    --color-on-primary:#0E131B;
 
-    --color-accent:#4EB3F0;
-    --color-warm:#E8A02E;
 
-    --color-border-subtle:#263142;
-    --color-border-control:#6B7D96;
-    --color-border-control-hover:#8A9AB0;
-
-    --color-focus:#66C4FF;
-
-    --color-selection:#1F4A70;
-    --color-disabled-bg:#161D28;
-
-    --color-info-fg:#8FC8F5;
-    --color-info-bg:#12263D;
-    --color-info-border:#3A7FB8;
-    --color-success-fg:#6FD3A8;
-    --color-success-bg:#10291F;
-    --color-success-border:#2F8F6B;
-    --color-warning-fg:#F2C46B;
-    --color-warning-bg:#2E2410;
-    --color-warning-border:#B4761A;
-    --color-danger-fg:#FF9A8F;
-    --color-danger-bg:#33171A;
-    --color-danger-border:#C8463C;
-
-    --shadow-popover:0 4px 16px rgba(0,0,0,.45);
-    --shadow-overlay:0 2px 6px rgba(0,0,0,.35),0 12px 32px rgba(0,0,0,.55);
-
-    --chart-ink:#D5DDE8;
-    --chart-grid:#263142;
-    --chart-axis:#A8B5C8;
-    --chart-highlight:#4EB3F0;
-    --chart-cat-1:#D3ECFB;
-    --chart-cat-2:#4EB3F0;
-    --chart-cat-3:#6FC2B0;
-    --chart-cat-4:#8A9AB0;
-    --chart-seq-1:#1E3A57;
-    --chart-seq-2:#2C5F8F;
-    --chart-seq-3:#3A86C4;
-    --chart-seq-4:#4EB3F0;
-    --chart-seq-5:#8FD0F7;
-    --chart-seq-6:#D3ECFB;
-  }
-}
-
-/* ---- Semantic roles: dark (pinned) — keep identical to the block above ---- */
-:root[data-theme="dark"]{
-  color-scheme:dark;
-  --color-bg:#0E131B;
-  --color-surface:#161D28;
-  --color-surface-sunken:#0A0E14;
-  --color-surface-raised:#1E2736;
-  --color-surface-brand:#12263D;
-
-  --color-text:#D5DDE8;
-  --color-text-heading:#F1F5FA;
-  --color-text-muted:#A8B5C8;
-  --color-text-disabled:#6B7D96;
-
-  --color-link:#58B8F2;
-  --color-link-hover:#8FD0F7;
-
-  --color-primary:#4EB3F0;
-  --color-primary-hover:#6BC3F5;
-  --color-primary-active:#8FD0F7;
-  --color-on-primary:#0E131B;
-
-  --color-accent:#4EB3F0;
-  --color-warm:#E8A02E;
-
-  --color-border-subtle:#263142;
-  --color-border-control:#6B7D96;
-  --color-border-control-hover:#8A9AB0;
-
-  --color-focus:#66C4FF;
-
-  --color-selection:#1F4A70;
-  --color-disabled-bg:#161D28;
-
-  --color-info-fg:#8FC8F5;
-  --color-info-bg:#12263D;
-  --color-info-border:#3A7FB8;
-  --color-success-fg:#6FD3A8;
-  --color-success-bg:#10291F;
-  --color-success-border:#2F8F6B;
-  --color-warning-fg:#F2C46B;
-  --color-warning-bg:#2E2410;
-  --color-warning-border:#B4761A;
-  --color-danger-fg:#FF9A8F;
-  --color-danger-bg:#33171A;
-  --color-danger-border:#C8463C;
-
-  --shadow-popover:0 4px 16px rgba(0,0,0,.45);
-  --shadow-overlay:0 2px 6px rgba(0,0,0,.35),0 12px 32px rgba(0,0,0,.55);
-
-  --chart-ink:#D5DDE8;
-  --chart-grid:#263142;
-  --chart-axis:#A8B5C8;
-  --chart-highlight:#4EB3F0;
-  --chart-cat-1:#D3ECFB;
-  --chart-cat-2:#4EB3F0;
-  --chart-cat-3:#6FC2B0;
-  --chart-cat-4:#8A9AB0;
-  --chart-seq-1:#1E3A57;
-  --chart-seq-2:#2C5F8F;
-  --chart-seq-3:#3A86C4;
-  --chart-seq-4:#4EB3F0;
-  --chart-seq-5:#8FD0F7;
-  --chart-seq-6:#D3ECFB;
-}
 
 
 :root{
@@ -406,7 +274,7 @@ footer{margin-top:var(--space-8);color:var(--color-text-muted);font-size:var(--t
         <span class="row-meta">
           <span class="chip chip-note">개념</span>
           
-          <span class="dim">21KB</span>
+          <span class="dim">17KB</span>
         </span>
       </li>
       <li class="row" data-kind="개념" data-search="kmo에서 쓰는 부등식 8개 — 조건·등호·예시로 읽기 평균, 코시 분수꼴, 3차 횔더, 베르누이, 재배열, 체비셰프, 슈르, 젠센 hermes-expositor/notes/inequalities/kmo_inequalities_note.md 개념">
@@ -418,7 +286,7 @@ footer{margin-top:var(--space-8);color:var(--color-text-muted);font-size:var(--t
         <span class="row-meta">
           <span class="chip chip-note">개념</span>
           
-          <span class="dim">21KB</span>
+          <span class="dim">17KB</span>
         </span>
       </li>
       <li class="row" data-kind="개념" data-search="repl — 무엇을 하는 환경이고 rlm이 왜 쓰는가 read·eval·print·loop 네 동작, 배치 실행과의 차이, 에이전트 환경에서의 함정 hermes-expositor/notes/repl/repl_note.md 개념">
@@ -430,7 +298,7 @@ footer{margin-top:var(--space-8);color:var(--color-text-muted);font-size:var(--t
         <span class="row-meta">
           <span class="chip chip-note">개념</span>
           <a class="badge " href="pdf/repl_note.pdf" target="_blank" rel="noopener">PDF</a>
-          <span class="dim">19KB</span>
+          <span class="dim">15KB</span>
         </span>
       </li>
       <li class="row" data-kind="개념" data-search="라플라스 변환과 z변환 — 무엇을 하는 변환이고 왜 쓰는가 s = σ + jω, z = e^{st}, 그리고 기억 속 &#x27;polar 대 직교좌표&#x27;의 정체 hermes-expositor/notes/laplace_z/laplace_z_note.md 개념">
@@ -442,7 +310,7 @@ footer{margin-top:var(--space-8);color:var(--color-text-muted);font-size:var(--t
         <span class="row-meta">
           <span class="chip chip-note">개념</span>
           <a class="badge " href="pdf/laplace_z_note.pdf" target="_blank" rel="noopener">PDF</a>
-          <span class="dim">23KB</span>
+          <span class="dim">19KB</span>
         </span>
       </li>
       <li class="row" data-kind="개념" data-search="c 포인터와 2차원 배열 — 등식 정리 p[i] == *(p+i)에서 &amp;arr[i][j]까지, 틀린 표기 교정 포함 hermes-expositor/notes/c_pointers/c_pointer_2d_note.md 개념">
@@ -454,7 +322,7 @@ footer{margin-top:var(--space-8);color:var(--color-text-muted);font-size:var(--t
         <span class="row-meta">
           <span class="chip chip-note">개념</span>
           
-          <span class="dim">21KB</span>
+          <span class="dim">17KB</span>
         </span>
       </li>
       <li class="row" data-kind="개념" data-search="mixture of experts (moe) 라우터가 토큰마다 expert 몇 개를 고른다 hermes-expositor/notes/moe/moe_note.md 개념">
@@ -466,7 +334,7 @@ footer{margin-top:var(--space-8);color:var(--color-text-muted);font-size:var(--t
         <span class="row-meta">
           <span class="chip chip-note">개념</span>
           <a class="badge " href="pdf/moe_note.pdf" target="_blank" rel="noopener">PDF</a>
-          <span class="dim">20KB</span>
+          <span class="dim">16KB</span>
         </span>
       </li>
       <li class="row" data-kind="개념" data-search="speculative decoding 초안을 먼저 쓰고 한 번에 검증하기 hermes-expositor/notes/speculative_decoding/speculative_decoding_note.md 개념">
@@ -478,7 +346,7 @@ footer{margin-top:var(--space-8);color:var(--color-text-muted);font-size:var(--t
         <span class="row-meta">
           <span class="chip chip-note">개념</span>
           <a class="badge " href="pdf/speculative_decoding_note.pdf" target="_blank" rel="noopener">PDF</a>
-          <span class="dim">20KB</span>
+          <span class="dim">16KB</span>
         </span>
       </li>
       <li class="row" data-kind="개념" data-search="프로세스와 스레드의 차이 주소 공간을 공유하는가 hermes-expositor/notes/process_thread/process_thread_note.md 개념">
@@ -490,7 +358,7 @@ footer{margin-top:var(--space-8);color:var(--color-text-muted);font-size:var(--t
         <span class="row-meta">
           <span class="chip chip-note">개념</span>
           <a class="badge " href="pdf/process_thread_note.pdf" target="_blank" rel="noopener">PDF</a>
-          <span class="dim">20KB</span>
+          <span class="dim">17KB</span>
         </span>
       </li>
       <li class="row" data-kind="개념" data-search="looped transformer 필독 논문 목록 입문 4편, 설계 5편, 실패·한계 4편 hermes-expositor/notes/looped_transformer/looped_transformer_reading_list.md 개념">
@@ -502,7 +370,7 @@ footer{margin-top:var(--space-8);color:var(--color-text-muted);font-size:var(--t
         <span class="row-meta">
           <span class="chip chip-note">개념</span>
           
-          <span class="dim">21KB</span>
+          <span class="dim">18KB</span>
         </span>
       </li>
       <li class="row" data-kind="개념" data-search="looped transformer — 개념·계보·설계 축 블록 하나를 r번 재사용하는 구조 hermes-expositor/notes/looped_transformer/looped_transformer_note.md 개념">
@@ -514,7 +382,7 @@ footer{margin-top:var(--space-8);color:var(--color-text-muted);font-size:var(--t
         <span class="row-meta">
           <span class="chip chip-note">개념</span>
           <a class="badge " href="pdf/looped_transformer_note.pdf" target="_blank" rel="noopener">PDF</a>
-          <span class="dim">25KB</span>
+          <span class="dim">21KB</span>
         </span>
       </li>
       <li class="row" data-kind="과외" data-search="mit 6.s184 · §3.1 조건부·주변 확률경로 6회차 — 학습을 시작하기 전에, 중간 구간이 무엇이어야 하는지 정한다 hermes-expositor/lessons/mit_6s184/lesson_3_1.md 과외">
@@ -526,7 +394,7 @@ footer{margin-top:var(--space-8);color:var(--color-text-muted);font-size:var(--t
         <span class="row-meta">
           <span class="chip chip-lesson">과외</span>
           <a class="badge " href="pdf/lesson_3_1.pdf" target="_blank" rel="noopener">PDF</a>
-          <span class="dim">23KB</span>
+          <span class="dim">19KB</span>
         </span>
       </li>
       <li class="row" data-kind="개념" data-search="gepa — reflective prompt evolution 반성으로 프롬프트를 진화시켜 grpo와 비교한 논문 hermes-expositor/notes/gepa/gepa_note.md 개념">
@@ -538,7 +406,7 @@ footer{margin-top:var(--space-8);color:var(--color-text-muted);font-size:var(--t
         <span class="row-meta">
           <span class="chip chip-note">개념</span>
           <a class="badge " href="pdf/gepa_note.pdf" target="_blank" rel="noopener">PDF</a>
-          <span class="dim">28KB</span>
+          <span class="dim">24KB</span>
         </span>
       </li>
       <li class="row" data-kind="개념" data-search="dspy 생태계 signature·module·optimizer, 그리고 그 주변 hermes-expositor/notes/dspy/dspy_ecosystem.md 개념">
@@ -550,7 +418,7 @@ footer{margin-top:var(--space-8);color:var(--color-text-muted);font-size:var(--t
         <span class="row-meta">
           <span class="chip chip-note">개념</span>
           <a class="badge " href="pdf/dspy_ecosystem.pdf" target="_blank" rel="noopener">PDF</a>
-          <span class="dim">23KB</span>
+          <span class="dim">19KB</span>
         </span>
       </li>
       <li class="row" data-kind="발행본" data-search="미분방정식 입문 값이 아니라 함수를 구하는 방정식 lecture_pdfs/de_intro.md 발행본">
@@ -562,7 +430,7 @@ footer{margin-top:var(--space-8);color:var(--color-text-muted);font-size:var(--t
         <span class="row-meta">
           <span class="chip chip-paper">발행본</span>
           <a class="badge " href="pdf/de_intro.pdf" target="_blank" rel="noopener">PDF</a>
-          <span class="dim">19KB</span>
+          <span class="dim">15KB</span>
         </span>
       </li>
       <li class="row" data-kind="발행본" data-search="dμ/μ = p·dt 는 나눗셈인가 미분기호를 분수처럼 다뤄도 되는 이유와 안 되는 이유 lecture_pdfs/differentials.md 발행본">
@@ -574,7 +442,7 @@ footer{margin-top:var(--space-8);color:var(--color-text-muted);font-size:var(--t
         <span class="row-meta">
           <span class="chip chip-paper">발행본</span>
           <a class="badge " href="pdf/differentials.pdf" target="_blank" rel="noopener">PDF</a>
-          <span class="dim">22KB</span>
+          <span class="dim">18KB</span>
         </span>
       </li>
       <li class="row" data-kind="과외" data-search="mit 6.s184 · §2.2 diffusion models 3회차 — 실패하는 코드에서 출발 hermes-expositor/lessons/mit_6s184/lesson_2_2.md 과외">
@@ -586,7 +454,7 @@ footer{margin-top:var(--space-8);color:var(--color-text-muted);font-size:var(--t
         <span class="row-meta">
           <span class="chip chip-lesson">과외</span>
           <a class="badge " href="pdf/lesson_2_2.pdf" target="_blank" rel="noopener">PDF</a>
-          <span class="dim">19KB</span>
+          <span class="dim">16KB</span>
         </span>
       </li>
       <li class="row" data-kind="발행본" data-search="1계 선형 ode의 적분인자와 형태별 closed form 패턴 유도 한 번, 예제 아홉 개 lecture_pdfs/ode_patterns.md 발행본">
@@ -598,7 +466,7 @@ footer{margin-top:var(--space-8);color:var(--color-text-muted);font-size:var(--t
         <span class="row-meta">
           <span class="chip chip-paper">발행본</span>
           <a class="badge " href="pdf/ode_patterns.pdf" target="_blank" rel="noopener">PDF</a>
-          <span class="dim">26KB</span>
+          <span class="dim">22KB</span>
         </span>
       </li>
   </ol>

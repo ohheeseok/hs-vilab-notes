@@ -14,12 +14,8 @@ window.MathJax = {
 <script id="MathJax-script" async
   src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
 <style>
-/* hs-vilab-frontend-design — design tokens.
-   Self-contained: no @import, no external URL. Pair with fonts.css (and base.css
-   if you want the element defaults). Light theme lives on :root; the dark theme is
-   applied by the OS setting unless the page pins data-theme="light", and always
-   when it sets data-theme="dark". The two dark blocks must stay identical —
-   scripts/verify_skill.py checks that. */
+/* 라이트 전용: 다크 테마 규칙 제거(2026-12-11) */
+
 
 :root{
   color-scheme:light;
@@ -181,139 +177,11 @@ window.MathJax = {
   --color-media-mat:#FFFFFF;
 }
 
-/* ---- Semantic roles: dark (system setting) ---- */
-@media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){
-    color-scheme:dark;
-    --color-bg:#0E131B;
-    --color-surface:#161D28;
-    --color-surface-sunken:#0A0E14;
-    --color-surface-raised:#1E2736;
-    --color-surface-brand:#12263D;
 
-    --color-text:#D5DDE8;
-    --color-text-heading:#F1F5FA;
-    --color-text-muted:#A8B5C8;
-    --color-text-disabled:#6B7D96;
 
-    --color-link:#58B8F2;
-    --color-link-hover:#8FD0F7;
 
-    --color-primary:#4EB3F0;
-    --color-primary-hover:#6BC3F5;
-    --color-primary-active:#8FD0F7;
-    --color-on-primary:#0E131B;
 
-    --color-accent:#4EB3F0;
-    --color-warm:#E8A02E;
 
-    --color-border-subtle:#263142;
-    --color-border-control:#6B7D96;
-    --color-border-control-hover:#8A9AB0;
-
-    --color-focus:#66C4FF;
-
-    --color-selection:#1F4A70;
-    --color-disabled-bg:#161D28;
-
-    --color-info-fg:#8FC8F5;
-    --color-info-bg:#12263D;
-    --color-info-border:#3A7FB8;
-    --color-success-fg:#6FD3A8;
-    --color-success-bg:#10291F;
-    --color-success-border:#2F8F6B;
-    --color-warning-fg:#F2C46B;
-    --color-warning-bg:#2E2410;
-    --color-warning-border:#B4761A;
-    --color-danger-fg:#FF9A8F;
-    --color-danger-bg:#33171A;
-    --color-danger-border:#C8463C;
-
-    --shadow-popover:0 4px 16px rgba(0,0,0,.45);
-    --shadow-overlay:0 2px 6px rgba(0,0,0,.35),0 12px 32px rgba(0,0,0,.55);
-
-    --chart-ink:#D5DDE8;
-    --chart-grid:#263142;
-    --chart-axis:#A8B5C8;
-    --chart-highlight:#4EB3F0;
-    --chart-cat-1:#D3ECFB;
-    --chart-cat-2:#4EB3F0;
-    --chart-cat-3:#6FC2B0;
-    --chart-cat-4:#8A9AB0;
-    --chart-seq-1:#1E3A57;
-    --chart-seq-2:#2C5F8F;
-    --chart-seq-3:#3A86C4;
-    --chart-seq-4:#4EB3F0;
-    --chart-seq-5:#8FD0F7;
-    --chart-seq-6:#D3ECFB;
-  }
-}
-
-/* ---- Semantic roles: dark (pinned) — keep identical to the block above ---- */
-:root[data-theme="dark"]{
-  color-scheme:dark;
-  --color-bg:#0E131B;
-  --color-surface:#161D28;
-  --color-surface-sunken:#0A0E14;
-  --color-surface-raised:#1E2736;
-  --color-surface-brand:#12263D;
-
-  --color-text:#D5DDE8;
-  --color-text-heading:#F1F5FA;
-  --color-text-muted:#A8B5C8;
-  --color-text-disabled:#6B7D96;
-
-  --color-link:#58B8F2;
-  --color-link-hover:#8FD0F7;
-
-  --color-primary:#4EB3F0;
-  --color-primary-hover:#6BC3F5;
-  --color-primary-active:#8FD0F7;
-  --color-on-primary:#0E131B;
-
-  --color-accent:#4EB3F0;
-  --color-warm:#E8A02E;
-
-  --color-border-subtle:#263142;
-  --color-border-control:#6B7D96;
-  --color-border-control-hover:#8A9AB0;
-
-  --color-focus:#66C4FF;
-
-  --color-selection:#1F4A70;
-  --color-disabled-bg:#161D28;
-
-  --color-info-fg:#8FC8F5;
-  --color-info-bg:#12263D;
-  --color-info-border:#3A7FB8;
-  --color-success-fg:#6FD3A8;
-  --color-success-bg:#10291F;
-  --color-success-border:#2F8F6B;
-  --color-warning-fg:#F2C46B;
-  --color-warning-bg:#2E2410;
-  --color-warning-border:#B4761A;
-  --color-danger-fg:#FF9A8F;
-  --color-danger-bg:#33171A;
-  --color-danger-border:#C8463C;
-
-  --shadow-popover:0 4px 16px rgba(0,0,0,.45);
-  --shadow-overlay:0 2px 6px rgba(0,0,0,.35),0 12px 32px rgba(0,0,0,.55);
-
-  --chart-ink:#D5DDE8;
-  --chart-grid:#263142;
-  --chart-axis:#A8B5C8;
-  --chart-highlight:#4EB3F0;
-  --chart-cat-1:#D3ECFB;
-  --chart-cat-2:#4EB3F0;
-  --chart-cat-3:#6FC2B0;
-  --chart-cat-4:#8A9AB0;
-  --chart-seq-1:#1E3A57;
-  --chart-seq-2:#2C5F8F;
-  --chart-seq-3:#3A86C4;
-  --chart-seq-4:#4EB3F0;
-  --chart-seq-5:#8FD0F7;
-  --chart-seq-6:#D3ECFB;
-}
 
 
 :root{
